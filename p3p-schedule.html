@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3P 女主·一周目最优行动表</title>
+<style>
+  :root{
+    --bg:#eef1f7; --card:#ffffff; --ink:#1a2233; --muted:#6b7689; --line:#dfe4ee;
+    --navy:#101c3a; --blue:#2a4fbf; --gold:#c8963e;
+    --noon:#e3a13a; --after:#c8963e; --dark:#7a5bd0; --night:#3f6fce;
+    --shadow:0 1px 2px rgba(16,28,58,.06),0 8px 24px rgba(16,28,58,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:14px/1.55 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hdr{
+    background:linear-gradient(135deg,#101c3a 0%,#1c2e5e 55%,#2a4fbf 100%);
+    color:#fff; padding:26px 28px 22px;
+  }
+  .hdr h1{margin:0 0 6px; font-size:22px; letter-spacing:.5px; font-weight:700}
+  .hdr p{margin:0; color:#c8d3ee; font-size:13px}
+  .hdr .tagline{display:inline-block;margin-top:10px;padding:3px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:12px;color:#fff}
+  .hdr .goal{margin-top:12px;font-size:13px;color:#e8edfa}
+  .hdr .goal b{color:#ffd884}
+  .hdr .hdr-link{display:inline-block;margin-top:10px;color:#ffd884;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(255,216,132,.5)}
+
+  .wrap{max-width:1080px;margin:18px auto 60px;padding:0 16px}
+
+  .panel{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .months{display:flex;flex-wrap:wrap;gap:6px}
+  .mtab{
+    border:1px solid var(--line);background:#f7f9fc;color:var(--ink);
+    padding:5px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;
+  }
+  .mtab:hover{border-color:#b9c6e4}
+  .mtab.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .search{flex:1 1 220px;min-width:180px;display:flex}
+  .search input{
+    width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;
+    background:#fff;color:var(--ink);outline:none;
+  }
+  .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,79,191,.12)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#f7f9fc;padding:5px 11px;border-radius:999px;cursor:pointer;font:inherit;font-size:12.5px}
+  .chip.on{background:#e9eefb;border-color:#b9c6e4;color:var(--blue);font-weight:600}
+  .toggles{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .toggles label{display:flex;gap:5px;align-items:center;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:#b9c6e4}
+  .stats{margin-top:10px;color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px}
+  .stats b{color:var(--ink)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px;color:var(--muted);align-items:center}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;color:#fff;font-weight:600;letter-spacing:.3px}
+  .b-noon{background:var(--noon)} .b-after{background:var(--after)} .b-dark{background:var(--dark)} .b-night{background:var(--night)} .b-none{background:#8d97a8}
+  .legend .badge{margin-right:2px}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  thead th{
+    position:sticky;top:0;z-index:2;background:#f4f6fb;color:var(--muted);
+    font-weight:600;font-size:12.5px;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:10px 14px;border-bottom:1px solid #edf0f7;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tr.day:hover td{background:#f8faff}
+  tr.mh td{background:#e9eefa;color:var(--navy);font-weight:700;font-size:13.5px;padding:7px 14px;border-bottom:1px solid #d8e0f2}
+  tr.mh .mh-sub{color:var(--muted);font-weight:400;font-size:11.5px;margin-left:8px}
+
+  td.date{white-space:nowrap;width:96px}
+  .md{font-weight:700;font-size:15px;color:var(--navy);font-variant-numeric:tabular-nums}
+  .wd{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .wd.we{color:#c0504d}
+
+  .seg{display:flex;gap:8px;margin:2px 0 6px}
+  .seg:last-child{margin-bottom:0}
+  .seg .badge{flex:none;margin-top:2px;height:20px;line-height:18px}
+  .seg ul{list-style:none;margin:0;padding:0;min-width:0}
+  .seg li{padding:1px 0}
+  .seg li.note{color:var(--muted);font-size:12.5px;padding-left:10px;position:relative}
+  .seg li.note::before{content:"·";position:absolute;left:0;color:#9aa6bd}
+  .seg li.blank{color:#aeb7c8}
+  .seg li .jp{display:none;color:#9aa6bd;font-size:12px;margin-left:6px}
+  body.show-jp .seg li .jp{display:inline}
+  .seg li .jp::before{content:"（"}
+  .seg li .jp::after{content:"）"}
+  tr.day.hl td{background:#fff7e0}
+  .rnotes{margin:7px 0 0;padding:7px 10px;background:#fbf7ec;border-left:3px solid #e0b45c;border-radius:0 8px 8px 0}
+  .rnote{font-size:12.5px;color:#7a5a1c;line-height:1.6}
+  .rnote a{color:#8a5a00;text-decoration:none;border-bottom:1px dotted rgba(138,90,0,.5);font-weight:600}
+  .rnote a:hover{border-bottom-style:solid}
+  .cnotes{margin:7px 0 0;padding:7px 10px;background:#eef3fd;border-left:3px solid #7a95e0;border-radius:0 8px 8px 0}
+  .cnote{font-size:12.5px;line-height:1.6;color:#33456e}
+  .cnote.ok{color:#0f5c55}
+  .cnote.warn{color:#8a4b06}
+  .cnote b{font-weight:700}
+
+  .empty{padding:40px;text-align:center;color:var(--muted);background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+
+  .ov{padding:14px 16px 6px;overflow-x:auto}
+  table.ovt{min-width:620px}
+  .ov-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .ov-head h2{font-size:14px;margin:0;color:var(--navy)}
+  .ov-hint{font-size:12px;color:var(--muted)}
+  table.ovt{box-shadow:none;border-radius:0;background:transparent;font-size:13px;border-collapse:collapse}
+  .ovt thead th{position:static;background:transparent;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}
+  .ovt tbody td{padding:7px 10px;border-bottom:1px solid #eef1f7}
+  .ovt tbody tr{cursor:pointer}
+  .ovt tbody tr:last-child td{border-bottom:none}
+  .ovt tbody tr:hover td{background:#f6f9ff}
+  .ovt .mon{font-weight:700;color:var(--blue)}
+  .ovt .maxlist{color:#2f6b3a}
+  .ovt .maxlist .none{color:#aeb7c8}
+
+  .notes{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;margin-top:16px;font-size:13px;color:#3c4658}
+  .notes h2{font-size:14px;margin:0 0 8px;color:var(--navy)}
+  .notes ul{margin:0 0 12px;padding-left:20px}
+  .notes li{margin:3px 0}
+  .notes code{background:#f2f4fa;padding:1px 5px;border-radius:4px;font-size:12px}
+  .notes a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(42,79,191,.3)}
+  .notes .cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}
+  @media (max-width:760px){
+    .notes .cols{grid-template-columns:1fr}
+    .wrap{padding:0 8px}
+    thead th, tbody td{padding:8px 10px}
+    .hdr{padding:20px 18px}
+  }
+  @media print{
+    body{background:#fff}
+    .controls,.stats,.legend,.notes .hint,.hdr{display:none}
+    .wrap{max-width:none;margin:0;padding:0}
+    table{box-shadow:none;border:1px solid #ccc}
+    thead th{position:static;background:#eee}
+    tbody td{border-bottom:1px solid #ddd;padding:4px 6px}
+    tr.mh td{background:#f2f2f2}
+    tr{break-inside:avoid}
+    .notes{box-shadow:none;border:1px solid #ddd;margin-top:10px}
+    .seg li{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <h1>P3P 女主 · 一周目最优行动表</h1>
+  <p>Persona 3 Portable（2023 复刻版）· 普通难度 · 无继承 · 女主路线</p>
+  <span class="tagline">全社群 MAX + 学力/魅力/勇气全满</span>
+  <a class="hdr-link" href="p3p-requests.html">📜 全委托完成方案 →</a>
+  <a class="hdr-link" href="p3p-collection.html">📺 收藏要素清单（通贩/服装/全书/成就）→</a>
+  <div class="goal">前提：<b>全恋人路线</b>、<b>千鸟生存路线</b>、持有对应阿尔卡纳人格面具（太阳/恶魔除外，委员会 R3 前无需隐者面具）。</div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="controls">
+      <div class="months" id="months"></div>
+      <div class="search"><input id="q" type="search" placeholder="搜索：角色 / 阿尔卡纳 / 行动，如 风花、命运、塔尔塔罗斯" autocomplete="off"></div>
+      <button class="btn" id="printBtn" title="打印或另存为 PDF">打印</button>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <div class="chips" id="chips"></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="jpToggle"> 显示日文原文</label>
+        <label><input type="checkbox" id="slOnly"> 只看社群行动</label>
+        <label><input type="checkbox" id="reqOnly"> 只看有委托备注的日子</label>
+        <label><input type="checkbox" id="colOnly"> 只看收藏相关日（通贩/节日）</label>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span><span class="badge b-noon">昼</span>白天（假日）</span>
+      <span><span class="badge b-after">放課後</span>放学后</span>
+      <span><span class="badge b-dark">影時間</span>塔尔塔罗斯</span>
+      <span><span class="badge b-night">夜</span>夜间</span>
+      <span>※ / ┗ 开头为附加说明，不占用行动</span>
+      <span>📜 为委托相关备注（可点 #编号 跳转委托一覧）</span>
+      <span>📺 通贩日（⚠=与 MAX 冲突，需二周目/读档）；🎏 节日剧情日</span>
+    </div>
+  </section>
+
+  <section class="panel ov">
+    <div class="ov-head">
+      <h2>每月总览</h2>
+      <span class="ov-hint">点月份可跳到该月逐日表</span>
+    </div>
+    <table class="ovt">
+      <thead><tr><th>月份</th><th>行数</th><th>社群行动</th><th>塔尔塔罗斯</th><th>考试日</th><th>剧情日</th><th>本月达成 MAX</th></tr></thead>
+      <tbody id="ovBody"></tbody>
+    </table>
+  </section>
+
+  <main>
+    <table id="tbl" aria-label="每日行动表">
+      <thead><tr><th style="width:96px">日期</th><th>行动</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>没有符合条件的记录，换个关键词试试。</div>
+  </main>
+
+  <section class="notes">
+    <h2>使用说明与口径</h2>
+    <div class="cols">
+      <ul>
+        <li>本表为「逐日最优」参考。P3P 每日行动分三段：白天（假日）/ 放学后 / 影时间+夜间，按表安排即可。</li>
+        <li>P3P 只有 <b>3 项能力</b>：学力、魅力、勇气（不是五维）。表中括号注明提升项。</li>
+        <li>自由时段已按 <b>女主全 commu MAX 完美攻略</b> 逐日重排（237 天；如 4/22 放学后看电影、晚上猜谜），剧情/战斗/影时间保留原表；未覆盖的 64 天沿用原图表。该攻略原站注明「适合最低难度或 easy」，本表按普通难度整理，个别日子以游戏内为准。金钱视为无限，只用于买道具/礼物/电视购物等必要支出。</li>
+        <li>「」内是游戏内原文选项，照选即可；若持有对应阿尔卡纳人格面具，社群升级更快。</li>
+        <li>考试、台风、生病、剧情强制日会覆盖日常安排，表中已标注该类日期；连续多日的住院/感冒等状态合并为一行（如「4/10–18 住院」）。</li>
+        <li>「审判·倪克斯讨伐队」随塔尔塔罗斯攻略自动升级，表内只在当日提示里标注，不单列行动。</li>
+        <li>1/31 最终决战后进入结局：3/3 毕业式、3/5 毕业典礼，2 月没有日常可供安排。</li>
+        <li>每行下方的 <b>📜 委托备注</b> 是全委托（80 个）里与日期相关的事项：解禁、截止、固定取件日。点 <code>#编号</code> 可跳到<a href="p3p-requests.html">全委托完成方案</a>对应条目。</li>
+        <li>每行下方的 <b>📺 通贩 / 🎏 节日</b> 是收藏要素：通贩共 32 场（每周日昼播出，接受当天邀约就无法购买）。标 <b>⚠ 冲突</b> 的日子当天白天已排社群行动——本表按「保 MAX」处理，<b>该场通贩需二周目或读档补买</b>；标 ✅ 的可顺路。完整清单一键核对见<a href="p3p-collection.html">收藏要素清单</a>。</li>
+      </ul>
+      <ul>
+        <li>4/6 为开场剧情，当日无法自由行动。</li>
+        <li>带 <code>※</code> 的条目是前置条件/提醒；带 <code>┗</code> 的是塔尔塔罗斯当日的子步骤（到达层数、救出、Boss）。</li>
+        <li>个别日期的支线（如千鸟生存、荒垣恋人路线）依赖前置选择，错过会导致该社群消失，表内已注明。</li>
+        <li>需要调整目标（例如不走全恋人、只满核心社群）时，可删除对应行后重新打印。</li>
+      </ul>
+    </div>
+    <h2 style="margin-top:14px">来源</h2>
+    <ul>
+      <li>逐日表与前提条件：<a href="https://kamigame.jp/p3p/page/249336037518671813.html" target="_blank" rel="noopener">kamigame P3P 女主攻略 chart</a>；<a href="https://kamigame.jp/p3p/page/250381888227677109.html" target="_blank" rel="noopener">社群一览</a></li>
+      <li>交叉核对：<a href="https://game-kouryaku.info/p3portable/wmax1.html" target="_blank" rel="noopener">game-kouryaku P3P 100% 攻略表</a>（4/6–1/31）</li>
+      <li>委托数据：<a href="https://kamigame.jp/p3p/page/247631869724650021.html" target="_blank" rel="noopener">kamigame 依頼一覧</a>（80 个，含发生日/期限/报酬）</li>
+      <li>路线与结局日期：<a href="https://www.thegamer.com/persona-3-portable-100-percent-walkthrough/" target="_blank" rel="noopener">TheGamer 100% walkthrough（女主）</a></li>
+    </ul>
+    <p class="hint" style="color:var(--muted);font-size:12px;margin:10px 0 0">数据整理自公开攻略，仅供个人游玩参考；具体数值与分支请以游戏内为准。</p>
+  </section>
+</div>
+
+<script type="application/json" id="payload">{"days":[{"m":4,"d":6,"wd":"周一","items":[{"p":"","cn":"开场剧情（当日无法行动）","jp":"—","tag":"event"}]},{"m":4,"d":7,"wd":"周二","items":[{"p":"","cn":"—","jp":"—","tag":"other","blank":true}]},{"m":4,"d":8,"wd":"周三","items":[{"p":"昼","cn":"课堂提问 圭田空穗（3） 魅力+2","jp":"","tag":"other"}]},{"m":4,"d":9,"wd":"周四","items":[{"p":"昼","cn":"上课 不闭眼 知识+2","jp":"","tag":"other"}]},{"m":4,"d":10,"wd":"周五","items":[{"p":"","cn":"住院（剧情）","jp":"入院","tag":"event"}],"dEnd":18},{"m":4,"d":19,"wd":"周日","items":[{"p":"","cn":"—","jp":"—","tag":"other","blank":true}]},{"m":4,"d":20,"wd":"周一","items":[{"p":"昼","cn":"课堂提问 竖穴式居所（1） 魅力+2","jp":"","tag":"other"},{"p":"夜","cn":"特别课外活动部 社群 R0→R1（自动进行）","jp":"特別課外活動部コミュ0→1※自動進行","tag":"sl"}]},{"m":4,"d":21,"wd":"周二","items":[{"p":"夜","cn":"探索塔，愚者LV2","jp":"","tag":"sl"}]},{"m":4,"d":22,"wd":"周三","items":[{"p":"昼","cn":"课堂提问 不闭眼 知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"到人工港湾岛看电影 知识+4","jp":"","tag":"stat"},{"p":"夜","cn":"外出到铜叶商业街，最右侧游戏厅玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":4,"d":23,"wd":"周四","items":[{"p":"放課後","cn":"魔术师LV1","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，多刷钱，至少要25000块身上（把每一层宝箱都拿了，每次重新进入都会刷新宝箱，每个宝物之手都尽量打掉，会掉金币可以卖钱，战后翻牌翻完面具后就翻武器卖掉），尽量爬多些层数，第一个区域16层。在回宿舍前存档，确保进入疲劳状态（一定要疲劳状态） boss攻略：5楼boss弱贯通火吸收风无效，岳羽由加莉弓箭可以打弱点全部倒地后发动总攻击 10楼boss弱打击火耐性，可以使用面具的技能突击，全部倒地后发动总攻击 14楼boss这一战最好练到10级左右，最简单难度没问题（下次打） 注意事项：建议最低难度，打到10层就能回去了，没状态可以到存档点回复，前期花的钱不多 有时候打过的楼层再次到达会有几率提示你本层没有敌人但是莫名不安，这里会有大量宝箱，拿完全部宝箱死神会出来，死神打不过可以逃跑","jp":"","tag":"stat"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗制作猫又（魔术师）","jp":"┗ネコマタ（魔術師）作成","tag":"other"},{"p":"影時間","cn":"┗筹钱（约 1 万日元）","jp":"┗資金集め（1万ほど）","tag":"other"},{"p":"影時間","cn":"※之后还会再攻略塔尔塔罗斯，不必勉强到达最上层","jp":"※後日再度タルタロス攻略するため、最上階まで進む必要はない","tag":"dungeon"}]},{"m":4,"d":24,"wd":"周五","items":[{"p":"放課後","cn":"①到职员室前走廊的保健室，勇气+2（只有疲劳状态才行） ②从实习室走廊到操场，加入田径部，战车LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":4,"d":25,"wd":"周六","items":[{"p":"放課後","cn":"①到职员室前走廊的保健室，勇气+2 ②到岩户台商店街的旧书店“书虫”，然后回学校从实习室走廊到连廊，连廊右侧有颗柿子树，调查后得到树叶，回到书虫，两个对话都选第一个，法王LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":4,"d":26,"wd":"周日","items":[{"p":"昼","cn":"①到岩户台商店街的旧书店“书虫”，对话选11121，法王LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街左侧的咖啡厅夏尔卡，魅力+2（500元）","jp":"","tag":"stat"}]},{"m":4,"d":27,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，选6000年前（2），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"到职员室走廊的职员室签名，然后到教室前走廊的学生会活动室，皇帝LV1","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":4,"d":28,"wd":"周二","items":[{"p":"放課後","cn":"和教室里的岳羽由加莉对话，恋爱LV1","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":4,"d":29,"wd":"周三","items":[{"p":"昼","cn":"到岩户台二楼的叶隐拉面店吃拉面，魅力+4，魅力LV2（900元）","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4，知识LV2（3000元）","jp":"","tag":"stat"}]},{"m":4,"d":30,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到天鹅绒房间接取委托任务NO.73 请送 松脂粉过来、NO56的任务，并用之前在塔里抓到的飞天和皮克西合成一个魔术师的猫又，顺便完成NO56的任务（不占用时间，另外还有几个任务可以接了直接做完） ②带魔术师面具，回教室和伊织顺平对话，对话选33，魔术师LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}],"notes":["委托开放：到天鹅绒房间接取，最多同时 3 个","委托解禁：#1 #2 #3 #56 #68 #73（#56 至 5/31；#1 #2 #73 至 5/7）"]},{"m":5,"d":1,"wd":"周五","items":[{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4，勇气LV2（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":2,"wd":"周六","items":[{"p":"放課後","cn":"到岩户台的旧书店，对话选121122，法王LV3（节制前置）","jp":"","tag":"sl"},{"p":"夜","cn":"①与沙发上的岳羽由加莉对话，获得松脂粉 ②到天鹅绒房间完成NO73任务 ③到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}],"notes":["夜里与岳羽由加莉对话取「松脂粉」（#73，5/7 截止）"]},{"m":5,"d":3,"wd":"周日","items":[{"p":"昼","cn":"①可以在电视上购物了，其中有委托任务的物品，有闲钱的可以买 ②岩户台二楼的叶隐拉面店吃拉面，魅力+4（900元）","jp":"","tag":"stat"},{"p":"夜","cn":"探索塔把所有支线委托都做了，由于没开启恶魔全书，把之前合成掉的几个面具抓一哈 保证身上有40000块以上","jp":"","tag":"sl"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 14 层","jp":"┗14階まで到達","tag":"dungeon"},{"p":"影時間","cn":"┗筹钱（约 2 万日元）","jp":"┗資金集め（2万ほど）","tag":"other"},{"p":"影時間","cn":"┗获得佛纽斯（皇帝）","jp":"┗フォルネウス（皇帝）入手","tag":"other"},{"p":"影時間","cn":"┗获得荒魂（战车）","jp":"┗アラミタマ（戦車）入手","tag":"other"},{"p":"影時間","cn":"┗获得思兼（法王）","jp":"┗オモイカネ（法王）入手","tag":"other"}],"collect":[{"kind":"tv","d":"5/3","price":1980,"items":[["ツカレトレール","疲劳恢复剂",3],["マッスルドリンコ","肌肉饮料",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":5,"d":4,"wd":"周一","items":[{"p":"昼","cn":"岩户台二楼的叶隐拉面店吃拉面，魅力+4（900元）","jp":"","tag":"stat"},{"p":"夜","cn":"提前存档SL，确保第二天进入感冒状态。到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":5,"d":5,"wd":"周二","items":[{"p":"昼","cn":"①拒绝伊织顺平邀约 ②岩户台二楼的叶隐拉面店吃拉面，魅力+4，魅力LV3（900元）","jp":"","tag":"stat"},{"p":"夜","cn":"①宿舍2楼自动贩卖机购买“Moronamin-G” ②到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":6,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，选软水（2），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ①到长鸣神社和小女孩对话，到岩户台商店街的八爪章鱼烧买章鱼烧，回去和小女孩对话，然后把昨晚买的“Moronamin-G”给她，对话选“当然”，刑死者前置1 ②到学校实习室走廊进入家庭科室，节制LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":7,"wd":"周四","items":[{"p":"放課後","cn":"带魔术师面具，和教室里的伊织顺平对话，对话选1123，魔术师LV3","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}],"notes":["⚠ 委托截止：#1 #2 #73"]},{"m":5,"d":8,"wd":"周五","items":[{"p":"放課後","cn":"隐者LV1","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":9,"wd":"周六","items":[{"p":"影時間","cn":"头目「女教皇」战","jp":"ボス「プリーステス」戦","tag":"dungeon"}]},{"m":5,"d":10,"wd":"周日","items":[{"p":"昼","cn":"①电视购物看自己兴趣 ②可以在4楼的作战室看控制台，有小彩蛋 ③到岩户台的叶隐拉面店，魅力+4（900元）","jp":"","tag":"stat"},{"p":"夜","cn":"到夏卡尔咖啡店喝咖啡，魅力+2（500元）","jp":"","tag":"stat"}],"notes":["委托解禁：#4 #5 #6 #7 #74 #75（#4 #5 #74 #75 至 6/6）","前置续篇：#8 #14 #15 #21 #22 #23 #29（完成前置后自动可接）"],"collect":[{"kind":"tv","d":"5/10","price":2980,"items":[["ガル","加尔（技能卡）",1],["ジオ","吉欧（技能卡）",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":5,"d":11,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到天鹅绒房间接取NO74和NO75任务 ③到长鸣神社和小女孩对话，刑死者LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4，魅力LV4（1500元）","jp":"","tag":"stat"}]},{"m":5,"d":12,"wd":"周二","items":[{"p":"放課後","cn":"和岳羽由加莉对话，对话选2，恋爱LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4，勇气LV3（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":13,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，时速1700公里（3），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"到教室前走廊和岩琦里绪对话，对话选11，战车LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":14,"wd":"周四","items":[{"p":"放課後","cn":"带魔术师面具，和伊织顺平对话，对话选1112，魔术师LV4","jp":"","tag":"sl"},{"p":"夜","cn":"①和伊织顺平对话，获得掌机 ②到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}],"notes":["夜里与伊织顺平对话取「掌机」（#74，6/6 截止）"]},{"m":5,"d":15,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，祝你跌断一条腿（1），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":16,"wd":"周六","items":[{"p":"昼","cn":"课堂，不闭眼，知识+2","jp":"","tag":"stat"},{"p":"放課後","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":17,"wd":"周日","items":[{"p":"昼","cn":"①电视购物看自己兴趣 ②到岩户台的汉堡店，吃汉堡，勇气+4（500元）","jp":"","tag":"stat"},{"p":"夜","cn":"在自己的房间内学习，知识+2 5月19日-22日 期中考试，分别选“break a leg”（4）、“比音速还快”（1）、“硬水”（1）、“奈良县”（3）","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"5/17","price":4980,"items":[["十徳刀","十德刀",1,true],["カデンツァ","华彩",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":5,"d":18,"wd":"周一","items":[{"p":"","cn":"期中考试","jp":"中間テスト","tag":"exam"}]},{"m":5,"d":19,"wd":"周二","items":[{"p":"昼","cn":"期中考试回答「ブレイク・ア・レッグ！」（祝你好运（Break a leg））","jp":"回答でブレイク・ア・レッグ！を選ぶ中間テスト","tag":"exam"}]},{"m":5,"d":20,"wd":"周三","items":[{"p":"昼","cn":"期中考试回答「音速より速い」（比音速还快）","jp":"回答で音速より速いを選ぶ中間テスト","tag":"exam"}]},{"m":5,"d":21,"wd":"周四","items":[{"p":"昼","cn":"期中考试回答「硬水」","jp":"回答で硬水を選ぶ中間テスト","tag":"exam"}]},{"m":5,"d":22,"wd":"周五","items":[{"p":"昼","cn":"期中考试回答「奈良県」","jp":"回答で奈良県を選ぶ中間テスト","tag":"exam"}]},{"m":5,"d":23,"wd":"周六","items":[{"p":"放課後","cn":"到长鸣神社和小女孩对话，对话选132，刑死者LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":24,"wd":"周日","items":[{"p":"昼","cn":"到岩户台的汉堡店，吃汉堡，勇气+4","jp":"","tag":"stat"},{"p":"夜","cn":"探索塔，做完所有塔里的委托任务，保证身上有100000块（新解锁层数里的金手指怪掉落物品一个就能卖2万） boss攻略：25层boss，弱冰吸火，有杰克霜精最好 36层boss，免疫疾风，注意解毒，这个boss可能会打不过，提前存档","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"5/24","price":4980,"items":[["多機能エプロン","多功能围裙",1],["ウムギウォーター","乌姆吉水",2]],"wd":"周日","conflict":true,"busyCn":"到岩户台的汉堡店，吃汉堡，勇气+4","busyTag":"stat","ok":false}]},{"m":5,"d":25,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到实习室前走廊和真田明彦对话，星星LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":5,"d":26,"wd":"周二","items":[{"p":"放課後","cn":"①到职员室走廊前，和桐条美鹤对话，获得奖励 ②到保健室拿药，勇气+2 ③带隐者面具（战车+皇帝面具能合成），到保健室触发隐者剧情，对话选122，隐者LV2","jp":"","tag":"stat"},{"p":"夜","cn":"①与桐条美鹤对话，获得三角之剑 ②到天鹅绒房间，完成委托NO75 ③提前存档SL第二天感冒状态，到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}],"notes":["夜里与桐条美鹤对话取「三角之剑」（#75，6/6 截止）"]},{"m":5,"d":27,"wd":"周三","items":[{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②准备战车面具，和岩琦里绪对话，对话选2，战车LV3","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4，知识LV3（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":28,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到教室前走廊和长谷川纱织对话，获得恶魔情报（恶魔前置） ③带隐者面具，和长谷川纱织对话，对话选111，隐者LV3","jp":"","tag":"stat"},{"p":"夜","cn":"①和铜叶商业街右下的西装男对话，给2万日元，恶魔前置1 ②到铜叶商业街最右侧游戏店拍大头贴，魅力+4，魅力LV4（1500元）","jp":"","tag":"stat"}]},{"m":5,"d":29,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"和实习室前走廊的真田明彦对话，对话选111，星星LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4，勇气LV5（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":30,"wd":"周六","items":[{"p":"放課後","cn":"到长鸣神社找小女孩，对话选13，刑死者LV3","jp":"","tag":"sl"},{"p":"夜","cn":"①到铜叶商业街，和右下的西装男对话，给1万日元，恶魔前置2 ②到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":5,"d":31,"wd":"周日","items":[{"p":"昼","cn":"答应伊织顺平的邀约，对话选1","jp":"","tag":"sl"},{"p":"夜","cn":"自己的房间学习，知识+2","jp":"","tag":"stat"}],"notes":["⚠ 委托截止：#56"],"collect":[{"kind":"tv","d":"5/31","price":3980,"items":[["ハイレグアーマー","高叉护甲",1,true],["ダイエットフード","减肥食品",2]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选1","busyTag":"sl","ok":false}]},{"m":6,"d":1,"wd":"周一","items":[{"p":"放課後","cn":"①和教室前走廊的岩琦里绪对话，获得塔的情报 ②和实习室走廊的真田明彦对话，对话选1221，星星LV3","jp":"","tag":"sl"},{"p":"夜","cn":"然后到铜叶商业街最右侧游戏店拍大头贴，魅力+4，魅力LV5（1500元）","jp":"","tag":"stat"}]},{"m":6,"d":2,"wd":"周二","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"带魔术师面具，和伊织顺平对话，对话选121，魔术师LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街和右下西装男对话，给1万，恶魔LV1","jp":"","tag":"sl"}]},{"m":6,"d":3,"wd":"周三","items":[{"p":"放課後","cn":"带皇帝面具，去学生会活动室，对话选2，皇帝LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 36 层","jp":"┗36階まで到達","tag":"dungeon"}]},{"m":6,"d":4,"wd":"周四","items":[{"p":"放課後","cn":"带隐者面具，去保健室，对话选111，隐者LV4","jp":"","tag":"sl"},{"p":"夜","cn":"和西装男对话，对话选11，恶魔LV2","jp":"","tag":"sl"}]},{"m":6,"d":5,"wd":"周五","items":[{"p":"放課後","cn":"到实习室走廊和真田明彦对话，对话选31111，星星LV4","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩惊悚体感，勇气+4（3000元）","jp":"","tag":"stat"}]},{"m":6,"d":6,"wd":"周六","items":[{"p":"放課後","cn":"到长鸣神社和小女孩对话","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}],"notes":["⚠ 委托截止：#4 #5 #74 #75"]},{"m":6,"d":7,"wd":"周日","items":[{"p":"昼","cn":"带法王面具，去岩户台旧书店，对话选112，法王LV4","jp":"","tag":"sl"},{"p":"夜","cn":"去商店街左侧的club，和2楼的和尚对话，再和楼下酒吧对话，然后和酒吧对话选2424，塔LV1","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"6/7","price":2980,"items":[["タルカジャオート","塔尔卡加自动（技能卡）",1],["樹液ゼリー","树液果冻",5]],"wd":"周日","conflict":true,"busyCn":"带法王面具，去岩户台旧书店，对话选112，法王LV4","busyTag":"sl","ok":false}]},{"m":6,"d":8,"wd":"周一","items":[{"p":"影時間","cn":"头目「皇帝 ＆ 女帝」战","jp":"ボス「エンペラー&エンプレス」戦","tag":"dungeon"}]},{"m":6,"d":9,"wd":"周二","items":[{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②带恋爱面具，和岳羽由加莉对话，对话选1，恋爱LV3","jp":"","tag":"stat"},{"p":"夜","cn":"和西装男对话，对话选1，恶魔LV3","jp":"","tag":"sl"}]},{"m":6,"d":10,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到教室前走廊见贝贝，对话选21，节制LV2","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4(3000元）","jp":"","tag":"stat"}],"notes":["委托解禁：#12 #13 #37 #76 #77 #78（#76 #77 #78 至 7/5）","前置续篇：#16 #27 #30 #57（完成前置后自动可接）"]},{"m":6,"d":11,"wd":"周四","items":[{"p":"放課後","cn":"带隐者面具，去保健室，对话选13112，隐者LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街找西装男，对话选1，恶魔LV4","jp":"","tag":"sl"}]},{"m":6,"d":12,"wd":"周五","items":[{"p":"放課後","cn":"带战车面具，和教室走廊的岩琦里绪对话，对话选11122，战车LV4","jp":"","tag":"sl"},{"p":"夜","cn":"到商店街左侧的club，找和尚，对话选21，塔LV2 死神LV1","jp":"","tag":"sl"},{"p":"影時間","cn":"谜之少年 社群 R0→R1（自动进行）","jp":"謎の少年コミュ0→1※自動進行","tag":"sl"}]},{"m":6,"d":13,"wd":"周六","items":[{"p":"放課後","cn":"到长鸣神社和小女孩对话","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}],"notes":["委托解禁：#9 #10 #11（#9 #10 #11 至 7/5）"]},{"m":6,"d":14,"wd":"周日","items":[{"p":"昼","cn":"答应伊织顺平邀约，对话选2","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，一口气冲到顶，抓面具多刷钱和经验，至少身上有3万块 别忘了还有7月5日到期的委托，这次直接都做完，看清要求打完直接在楼下的天鹅绒房间交任务，包括报告书的任务（到最后一层有箱子拿报告书） 47层boss，弱雷冰无效 59层boss，很难打，换成疾风耐性的面具好一些，有猛反击普攻有几率被反击，冥想后一定要及时防御，建议学会广域恢复和冰封后再打容易一些，可以在楼下多练练级 回宿舍前存档，确保进入疲劳状态。","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"6/14","price":null,"items":[["ビーストタイツ","野兽紧身衣",1,true],["エメラルド","绿宝石",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平邀约，对话选2","busyTag":"sl","ok":false}]},{"m":6,"d":15,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，社长尚未来临（2），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到教室前走廊和山岸风花对话，女教皇LV1","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":6,"d":16,"wd":"周二","items":[{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②到天鹅绒房间接取76，77，78号任务 ③带魔术师面具，和伊织顺平对话，对话选1111，魔术师LV6","jp":"","tag":"stat"},{"p":"夜","cn":"①宿舍和真田明彦对话，获得蛋白粉 ②和西装男对话，对话选221，恶魔LV5","jp":"","tag":"sl"}],"notes":["夜里与真田明彦对话取「业余蛋白粉」（#76，7/5 截止）"]},{"m":6,"d":17,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，选第三个，魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"带皇帝面具到学生会活动室，对话选1，皇帝LV3","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":6,"d":18,"wd":"周四","items":[{"p":"放課後","cn":"带女教皇面具，回学校的教室走廊见山岸风花，对话选21，女教皇LV2","jp":"","tag":"sl"},{"p":"夜","cn":"和西装男对话，对话选1，恶魔LV6","jp":"","tag":"sl"}]},{"m":6,"d":19,"wd":"周五","items":[{"p":"放課後","cn":"和教室走廊的贝贝对话，对话选13，节制LV3","jp":"","tag":"sl"},{"p":"夜","cn":"到商店街左侧的club找和尚，对话选2，塔LV3","jp":"","tag":"sl"}]},{"m":6,"d":20,"wd":"周六","items":[{"p":"夜","cn":"①和几月修司对话，得到眼镜布 ②到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"},{"p":"放課後","cn":"强制事件","jp":"強制イベント","tag":"event"}],"notes":["夜里与几月修司对话取「眼镜布」（#77，7/5 截止）"]},{"m":6,"d":21,"wd":"周日","items":[{"p":"昼","cn":"到长鸣神社抽签-岳羽由加莉","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间学习，知识+2","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"6/21","price":4980,"items":[["ラクカジャオート","拉库卡加自动（技能卡）",1],["マッスルドリンコ","肌肉饮料",1]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社抽签-岳羽由加莉","busyTag":"sl","ok":false}]},{"m":6,"d":22,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，水母（3），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"带女教皇面具，和山岸风花对话，对话选1121，女教皇LV3","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":6,"d":23,"wd":"周二","items":[{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选3，恋爱LV4","jp":"","tag":"sl"},{"p":"夜","cn":"和西装男对话，对话选21，恶魔LV7","jp":"","tag":"sl"}]},{"m":6,"d":24,"wd":"周三","items":[{"p":"放課後","cn":"带战车面具，和教室走廊的岩琦里绪对话，对话选1211，战车LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4，知识LV4（3000元）","jp":"","tag":"stat"}]},{"m":6,"d":25,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，选探测术（1），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"带女教皇面具，和山岸风花对话，对话选21，女教皇LV4","jp":"","tag":"sl"},{"p":"夜","cn":"和西装男对话，对话选1，恶魔LV8","jp":"","tag":"sl"}]},{"m":6,"d":26,"wd":"周五","items":[{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选211，恋爱LV5","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，刷钱刷等级，做支线委托都清理完毕，救NPC","jp":"","tag":"stat"}]},{"m":6,"d":27,"wd":"周六","items":[{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②带女教皇面具，和山岸风花对话，对话选1112，女教皇LV5","jp":"","tag":"stat"},{"p":"夜","cn":"①和山岸风花对话，得到星星木，然后到天鹅绒房间完成委托NO76、77、78 ②和西装男对话，对话选1，恶魔LV9","jp":"","tag":"sl"}],"notes":["夜里与山岸风花对话取「猩猩木」（#78，7/5 截止）"]},{"m":6,"d":28,"wd":"周日","items":[{"p":"昼","cn":"答应伊织顺平的邀约，对话选2","jp":"","tag":"sl"},{"p":"夜","cn":"①存档,SL第二天感冒状态 ②到CLUB和二楼和尚对话","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"6/28","price":3980,"items":[["チャンピョンクラブ","冠军俱乐部",1],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选2","busyTag":"sl","ok":false}]},{"m":6,"d":29,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，选 哪边都有可能（3），魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2 ②带皇帝面具，到学生会活动室，对话选22，皇帝LV4","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店拍大头贴，魅力+4（1500元）","jp":"","tag":"stat"}]},{"m":6,"d":30,"wd":"周二","items":[{"p":"放課後","cn":"带魔术师面具，和伊织顺平对话，对话选3121，魔术师LV7","jp":"","tag":"sl"},{"p":"夜","cn":"和西装男对话，恶魔MAX","jp":"","tag":"sl"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 59 层","jp":"┗59階まで到達","tag":"dungeon"},{"p":"影時間","cn":"┗45、51 层：救出失踪者","jp":"┗45、51階の失踪者救出","tag":"dungeon"}]},{"m":7,"d":1,"wd":"周三","items":[{"p":"放課後","cn":"带节制面具（猫又+佛钮司合成）和教室走廊的贝贝对话，对话选33，节制LV4","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":7,"d":2,"wd":"周四","items":[{"p":"放課後","cn":"带魔术师面具，和伊织顺平对话，对话选111122，魔术师LV8","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB和和尚对话，对话选1，塔LV4","jp":"","tag":"sl"}]},{"m":7,"d":3,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，选第二个，魅力+2","jp":"","tag":"other"},{"p":"放課後","cn":"带节制面具，和贝贝对话，对话选12，节制LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB和和尚对话","jp":"","tag":"sl"}]},{"m":7,"d":4,"wd":"周六","items":[{"p":"放課後","cn":"①到天鹅绒房间完成委托NO57并完成 ②带女教皇面具，回教室走廊和山岸风花对话，对话选31，女教皇LV6","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚，对话选12，塔LV5","jp":"","tag":"sl"}]},{"m":7,"d":5,"wd":"周日","items":[{"p":"昼","cn":"答应岳羽由加莉的邀约，对话选1","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB和和尚对话","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#9 #10 #11 #57 #76 #77 #78"],"collect":[{"kind":"tv","d":"7/5","price":5980,"items":[["御卵","御卵",2],["ツカレトレール","疲劳恢复剂",2]],"wd":"周日","conflict":true,"busyCn":"答应岳羽由加莉的邀约，对话选1","busyTag":"sl","ok":false}]},{"m":7,"d":6,"wd":"周一","items":[{"p":"放課後","cn":"带战车面具和岩琦里绪见面","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间里学习，知识+2","jp":"","tag":"stat"}]},{"m":7,"d":7,"wd":"周二","items":[{"p":"影時間","cn":"头目「法王」战","jp":"ボス「ハイエロファント」戦","tag":"dungeon"},{"p":"影時間","cn":"头目「恋爱」战","jp":"ボス「ラヴァーズ」戦","tag":"dungeon"},{"p":"影時間","cn":"特别课外活动部 社群 R3→R4（自动进行）","jp":"特別課外活動部コミュ3→4※自動進行","tag":"sl"}]},{"m":7,"d":8,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，纽育（2）","jp":"","tag":"other"},{"p":"放課後","cn":"①到保健室拿药，勇气+2，勇气MAX ②带皇帝面具，到学生会活动室，对话选1，皇帝LV5","jp":"","tag":"stat"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}],"notes":["委托解禁：#18 #19 #20 #66 #69（#18 #19 #20 至 8/4）","前置续篇：#17（完成前置后自动可接）","喂猫：#66 买野猫罐头，站前广场后巷喂 4 天（每天 1 次）；抓娃娃机周五～周日限定（#37）"]},{"m":7,"d":9,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，选第二个","jp":"","tag":"other"},{"p":"放課後","cn":"①如果勇气没满，继续到保健室拿药 ②带女教皇面具，和山岸风花对话","jp":"","tag":"stat"},{"p":"夜","cn":"到CLUB找和尚，对话选22，塔LV6","jp":"","tag":"sl"}],"notes":["前置续篇：#32（完成前置后自动可接）"]},{"m":7,"d":10,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，卡巴拉（3），魅力MAX","jp":"","tag":"other"},{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选11，恋爱LV6","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚","jp":"","tag":"sl"}]},{"m":7,"d":11,"wd":"周六","items":[{"p":"昼","cn":"课堂提问，新皇（2）","jp":"","tag":"other"},{"p":"放課後","cn":"到长鸣神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚，对话选2，塔LV7","jp":"","tag":"sl"}]},{"m":7,"d":12,"wd":"周日","items":[{"p":"昼","cn":"到长鸣神社抽签-伊织顺平","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚","jp":"","tag":"sl"},{"p":"影時間","cn":"谜之少年 社群 R1→R3（自动进行）","jp":"謎の少年コミュ1→3※自動進行","tag":"sl"}],"collect":[{"kind":"tv","d":"7/12","price":5980,"items":[["スーパー安全剤","超级安全剂",1],["トリックスター","诡计者",2]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社抽签-伊织顺平","busyTag":"sl","ok":false}]},{"m":7,"d":13,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"带刑死者面具（荒魂+莉莉姆合成），到长鸣神社找小女孩，对话选2，刑死者LV4","jp":"","tag":"sl"},{"p":"夜","cn":"自己的房间内学习，知识+2 7月14日-17日 期中考试 答案 “探测术”（2）、“乌贼”（2）、“源赖朝”（2）、“伦敦塔”（1）","jp":"","tag":"other"}]},{"m":7,"d":14,"wd":"周二","items":[{"p":"昼","cn":"期末考试回答「ダウジング」（探矿术·占卜棒）","jp":"回答でダウジングを選ぶ期末テスト","tag":"exam"}]},{"m":7,"d":15,"wd":"周三","items":[{"p":"昼","cn":"期末考试回答「イカ」（乌贼）","jp":"回答でイカを選ぶ期末テスト","tag":"exam"}]},{"m":7,"d":16,"wd":"周四","items":[{"p":"昼","cn":"期末考试回答「源頼朝」","jp":"回答で源頼朝を選ぶ期末テスト","tag":"exam"}]},{"m":7,"d":17,"wd":"周五","items":[{"p":"昼","cn":"期末考试回答「倫敦塔」","jp":"回答で倫敦塔を選ぶ期末テスト","tag":"exam"}]},{"m":7,"d":18,"wd":"周六","items":[{"p":"夜","cn":"到CLUB找和尚，对话选1312，塔LV8","jp":"","tag":"sl"},{"p":"放課後","cn":"期末考试","jp":"期末テスト","tag":"exam"}]},{"m":7,"d":19,"wd":"周日","items":[{"p":"昼","cn":"①电视购物看自己 ②到长鸣神社和左边凳子上的男青年对话，获得钢笔的消息 ③抽签-山岸风花","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"7/19","price":6980,"items":[["男気の甚平","男气甚平",1,true],["パワフルプロテイン","强力蛋白粉",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":7,"d":20,"wd":"周一","items":[{"p":"","cn":"屋久岛旅行","jp":"屋久島旅行","tag":"event"}]},{"m":7,"d":21,"wd":"周二","items":[{"p":"","cn":"屋久岛旅行","jp":"屋久島旅行","tag":"event"}]},{"m":7,"d":22,"wd":"周三","items":[{"p":"昼","cn":"特别课外活动部 社群 R4→R5（自动进行）屋久島旅行","jp":"特別課外活動部コミュ4→5※自動進行屋久島旅行","tag":"sl"}]},{"m":7,"d":23,"wd":"周四","items":[{"p":"夜","cn":"到CLUB找和尚，对话选211，塔LV9","jp":"","tag":"sl"}]},{"m":7,"d":24,"wd":"周五","items":[{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选211，恋爱LV7","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB和和尚对话","jp":"","tag":"sl"}]},{"m":7,"d":25,"wd":"周六","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"①到教职员室前走廊找桐条美鹤，拿考试奖励 ②带女教皇面具，和山岸风花对话，对话选121，女教皇LV7","jp":"","tag":"other"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4（3000元）","jp":"","tag":"stat"}]},{"m":7,"d":26,"wd":"周日","items":[{"p":"昼","cn":"①拒绝邀约，电视购物看自己喜欢 ②带法王面具，到岩户台的旧书店，对话选11，法王LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到CLUB找和尚","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"7/26","price":null,"items":[["宝玉輪","宝玉轮",3],["アメジスト","紫水晶",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":7,"d":27,"wd":"周一","items":[{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":7,"d":28,"wd":"周二","items":[{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":7,"d":29,"wd":"周三","items":[{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":7,"d":30,"wd":"周四","items":[{"p":"夜","cn":"到CLUB找和尚，对话选2，塔MAX","jp":"","tag":"sl"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 85 层","jp":"┗85階まで到達","tag":"dungeon"},{"p":"影時間","cn":"┗把主角练到 Lv31","jp":"┗主人公のレベル31まで育成","tag":"other"},{"p":"影時間","cn":"┗制作艾利戈尔（塔）","jp":"┗エリゴール（塔）作成","tag":"other"}]},{"m":7,"d":31,"wd":"周五","items":[{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":1,"wd":"周六","items":[{"p":"","cn":"运动部合宿","jp":"運動部の合宿","tag":"event"}]},{"m":8,"d":2,"wd":"周日","items":[{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":3,"wd":"周一","items":[{"p":"昼","cn":"接受岳羽由加莉的邀约，对话选3","jp":"","tag":"sl"},{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":4,"wd":"周二","items":[{"p":"昼","cn":"接受山岸风花的邀约，对话选2","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，一口气冲到顶，别忘了先在天鹅绒房间把几个委托期限为8月4日的委托都做完 72F BOSS弱点疾风 85F BOSS比较肉，雷属性技能，弱雷的就不要上了，并会反射火冰雷属性的魔法","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#18 #19 #20"]},{"m":8,"d":5,"wd":"周三","items":[{"p":"昼","cn":"答应伊织顺平的邀约，对话选2","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":8,"d":6,"wd":"周四","items":[{"p":"影時間","cn":"头目「正义 ＆ 战车」战","jp":"ボス「ジャスティス＆チャリオッツ」戦","tag":"dungeon"}]},{"m":8,"d":7,"wd":"周五","items":[{"p":"昼","cn":"①到天鹅绒房间接委托66，然后到桐叶商店街买野猫罐头，去人工港湾岛后巷喂猫 ②带法王面具，到岩户台的旧书店，对话选21，法王LV6","jp":"","tag":"sl"},{"p":"夜","cn":"睡觉","jp":"","tag":"sl"},{"p":"影時間","cn":"谜之少年 社群 R3→R5（自动进行）","jp":"謎の少年コミュ3→5※自動進行","tag":"sl"}],"notes":["委托解禁：#24 #25 #26（#24 #25 #26 至 9/3）","前置续篇：#28 #58（完成前置后自动可接）"]},{"m":8,"d":8,"wd":"周六","items":[{"p":"昼","cn":"①到天鹅绒房间接委托58并完成，去人工港湾岛后巷喂猫 ②带刑死者面具，到长鸣神社和小女孩对话，对话选12，刑死者LV5","jp":"","tag":"sl"},{"p":"夜","cn":"①和虎狼丸对话，获得钢笔 ②到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":8,"d":9,"wd":"周日","items":[{"p":"昼","cn":"①去人工港湾岛后巷喂猫 ②到长鸣神社和左侧的男青年对话，太阳LV1","jp":"","tag":"sl"},{"p":"夜","cn":"自己的房间内学习，知识+2 8月10日-14日 知识LV5","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"8/9","price":4980,"items":[["吸魔","吸魔（技能卡）",1],["美容サプリ","美容补给",4]],"wd":"周日","conflict":true,"busyCn":"①去人工港湾岛后巷喂猫 ②到长鸣神社和左侧的男青年对话，太阳LV1","busyTag":"sl","ok":false}]},{"m":8,"d":10,"wd":"周一","items":[{"p":"","cn":"暑期讲习（学力）","jp":"夏期講習","tag":"stat"}]},{"m":8,"d":11,"wd":"周二","items":[{"p":"","cn":"暑期讲习（学力）","jp":"夏期講習","tag":"stat"}]},{"m":8,"d":12,"wd":"周三","items":[{"p":"","cn":"暑期讲习（学力）","jp":"夏期講習","tag":"stat"}]},{"m":8,"d":13,"wd":"周四","items":[{"p":"","cn":"暑期讲习（学力）","jp":"夏期講習","tag":"stat"}],"collect":[{"kind":"tv","d":"8/13","price":12800,"items":[["ホムンクルス","人造人",4],["オニキス","缟玛瑙",3]],"wd":"周四","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":8,"d":14,"wd":"周五","items":[{"p":"","cn":"暑期讲习（学力）","jp":"夏期講習","tag":"stat"}]},{"m":8,"d":15,"wd":"周六","items":[{"p":"夜","cn":"①提前存档，看浴衣 ②之前在女教皇社群中得到的狗粮，和虎狼丸对话，刚毅LV1","jp":"","tag":"sl"}]},{"m":8,"d":16,"wd":"周日","items":[{"p":"昼","cn":"与伊织顺平参加夏日祭","jp":"夏祭りに伊織順平と参加","tag":"event"}],"collect":[{"kind":"event","title":"夏日祭","desc":"与伊织顺平参加夏日祭，固定剧情，白天不可自由行动。","note":"剧情固定，不占用本表的自由行动，无冲突。"}]},{"m":8,"d":17,"wd":"周一","items":[{"p":"昼","cn":"①去人工港湾岛后巷喂猫 ②带刑死者面具，到长鸣神社和小女孩对话，对话选21，刑死者LV6","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选22，刚毅LV2","jp":"","tag":"sl"}]},{"m":8,"d":18,"wd":"周二","items":[{"p":"昼","cn":"答应岩琦里绪的邀约","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":19,"wd":"周三","items":[{"p":"昼","cn":"答应长谷川纱织的邀约","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":8,"d":20,"wd":"周四","items":[{"p":"昼","cn":"准备好法王面具，到岩户台商店街的旧书店“书虫”，对话选122，法王LV7","jp":"","tag":"sl"},{"p":"夜","cn":"准备刚毅面具，和虎狼丸对话","jp":"","tag":"sl"}]},{"m":8,"d":21,"wd":"周五","items":[{"p":"昼","cn":"答应邀约","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":22,"wd":"周六","items":[{"p":"昼","cn":"答应贝贝邀约","jp":"","tag":"sl"},{"p":"夜","cn":"到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":8,"d":23,"wd":"周日","items":[{"p":"昼","cn":"到长鸣神社找男青年，对话选21，太阳LV2","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"8/23","price":9980,"items":[["龍虎地下足袋","龙虎地下足袋",1,true],["オパール","蛋白石",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社找男青年，对话选21，太阳LV2","busyTag":"sl","ok":false}]},{"m":8,"d":24,"wd":"周一","items":[{"p":"昼","cn":"带刑死者面具，到长鸣神社找小女孩，对话选22，刑死者LV7","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选111，刚毅LV3","jp":"","tag":"sl"}]},{"m":8,"d":25,"wd":"周二","items":[{"p":"昼","cn":"带法王面具，到岩户台旧书店，对话选111，法王LV8","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":26,"wd":"周三","items":[{"p":"昼","cn":"①拒绝邀约 ②准备好刑死者面具，到长鸣神社找小女孩","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选22212112，刚毅LV4","jp":"","tag":"sl"}]},{"m":8,"d":27,"wd":"周四","items":[{"p":"昼","cn":"①拒绝邀约 ②准备好法王面具，到岩户台的旧书店，对话选21，法王LV9","jp":"","tag":"sl"},{"p":"夜","cn":"带上刚毅面具，和虎狼丸散步","jp":"","tag":"sl"}]},{"m":8,"d":28,"wd":"周五","items":[{"p":"昼","cn":"带法王面具，到岩户台旧书店","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":8,"d":29,"wd":"周六","items":[{"p":"昼","cn":"带刑死者面具，到长鸣神社和小女孩对话，对话选111，刑死者LV8","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选22，刚毅LV5","jp":"","tag":"sl"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 114 层","jp":"┗114階まで到達","tag":"dungeon"}]},{"m":8,"d":30,"wd":"周日","items":[{"p":"昼","cn":"到长鸣神社和男青年对话，对话选22，太阳LV3","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"8/30","price":10000,"items":[["ソーマ","索玛",1],["ベストフレンド","挚友",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社和男青年对话，对话选22，太阳LV3","busyTag":"sl","ok":false}]},{"m":8,"d":31,"wd":"周一","items":[{"p":"昼","cn":"带刑死者面具，到长鸣神社和小女孩对话，对话选1，刑死者LV9","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选211，刚毅LV6","jp":"","tag":"sl"}]},{"m":9,"d":1,"wd":"周二","items":[{"p":"昼","cn":"课堂提问，超导（1）","jp":"","tag":"other"},{"p":"放課後","cn":"带隐者面具，到保健室，对话选22112111，隐者LV6","jp":"","tag":"sl"},{"p":"夜","cn":"和宿舍1楼的天田乾对话，正义LV1","jp":"","tag":"sl"}]},{"m":9,"d":2,"wd":"周三","items":[{"p":"夜","cn":"带刚毅面具，和虎狼丸对话","jp":"","tag":"sl"},{"p":"放課後","cn":"强制事件","jp":"強制イベント","tag":"event"}]},{"m":9,"d":3,"wd":"周四","items":[{"p":"放課後","cn":"带女教皇面具，和山岸风花对话，对话选2，女教皇LV8","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，做完所有期限任务 98F BOSS弱点火，简单 110F BOSS免疫风，会魅惑","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#24 #25 #26 #58"]},{"m":9,"d":4,"wd":"周五","items":[{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选21，恋爱LV8","jp":"","tag":"sl"},{"p":"夜","cn":"睡觉","jp":"","tag":"sl"}]},{"m":9,"d":5,"wd":"周六","items":[{"p":"影時間","cn":"头目「隐者」战","jp":"ボス「ハーミット」戦","tag":"dungeon"}]},{"m":9,"d":6,"wd":"周日","items":[{"p":"昼","cn":"①到天鹅绒房间接取委托79、80 ②到长鸣神社和瘦弱的青年对话，对话选12，太阳LV4","jp":"","tag":"sl"},{"p":"夜","cn":"睡觉","jp":"","tag":"sl"}],"notes":["委托解禁：#33 #34 #35 #70 #79 #80（#33 #34 #35 #79 #80 至 10/2）","前置续篇：#31（完成前置后自动可接）"],"collect":[{"kind":"tv","d":"9/6","price":6980,"items":[["メギド","米吉多（技能卡）",1],["脳活性ゼリー","脑活性果冻",4]],"wd":"周日","conflict":true,"busyCn":"①到天鹅绒房间接取委托79、80 ②到长鸣神社和瘦弱的青年对话，对话选12，太阳LV4","busyTag":"sl","ok":false}]},{"m":9,"d":7,"wd":"周一","items":[{"p":"放課後","cn":"带战车面具，和岩琦里绪对话，对话选21111，战车LV6","jp":"","tag":"sl"},{"p":"夜","cn":"和宿舍1楼的荒原真次郎对话，月亮LV1","jp":"","tag":"sl"}]},{"m":9,"d":8,"wd":"周二","items":[{"p":"放課後","cn":"带隐者面具，到保健室，对话选22111，隐者LV7","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":9,"d":9,"wd":"周三","items":[{"p":"放課後","cn":"带战车面具，和岩琦里绪对话，对话选121，战车LV7","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选211，月亮LV2","jp":"","tag":"sl"}]},{"m":9,"d":10,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，不可能（3）","jp":"","tag":"other"},{"p":"放課後","cn":"带法王面具，到岩户台旧书店，对话选1111，法王MAX","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选2222，正义LV2","jp":"","tag":"sl"}],"notes":["前置续篇：#47（完成前置后自动可接）"]},{"m":9,"d":11,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，赫尔墨斯文书（3）","jp":"","tag":"other"},{"p":"放課後","cn":"带星星面具（飞天+瓦尔基里+皮克西合成），到实习室走廊找真田明彦，对话选21212，星星LV5","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选22，月亮LV3","jp":"","tag":"sl"}]},{"m":9,"d":12,"wd":"周六","items":[{"p":"昼","cn":"不闭眼，知识+2","jp":"","tag":"stat"},{"p":"放課後","cn":"到长鸣神社抽签-岳羽由加莉","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选1111，月亮LV4","jp":"","tag":"sl"},{"p":"影時間","cn":"谜之少年 社群 R5→R6（自动进行）","jp":"謎の少年コミュ5→6※自動進行","tag":"sl"}]},{"m":9,"d":13,"wd":"周日","items":[{"p":"昼","cn":"拒绝岳羽由加莉，答应山岸风花。对话选1","jp":"","tag":"sl"},{"p":"夜","cn":"自己的房间内学习，知识+2","jp":"","tag":"stat"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 135 层","jp":"┗135階まで到達","tag":"dungeon"},{"p":"影時間","cn":"┗救出 120 层的失踪者","jp":"┗120階失踪者救出","tag":"dungeon"},{"p":"影時間","cn":"※失败会导致旧书店老夫妇社群消失","jp":"※失敗で古本屋の老夫婦コミュ消失","tag":"sl"}],"collect":[{"kind":"tv","d":"9/13","price":12800,"items":[["オメガスピア","欧米伽长矛",1,true],["ガーネット","石榴石",3]],"wd":"周日","conflict":true,"busyCn":"拒绝岳羽由加莉，答应山岸风花。对话选1","busyTag":"sl","ok":false}]},{"m":9,"d":14,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，不让他人产生（2）","jp":"","tag":"other"},{"p":"放課後","cn":"带星星面具，找真田明彦，对话选313，星星LV6","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选231211，月亮LV5","jp":"","tag":"sl"}]},{"m":9,"d":15,"wd":"周二","items":[{"p":"放課後","cn":"带恋爱面具，和岳羽由加莉对话，对话选1，恋爱LV9","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":9,"d":16,"wd":"周三","items":[{"p":"放課後","cn":"带战车面具，和岩琦里绪对话，对话选111，战车LV8","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选1221，月亮LV6","jp":"","tag":"sl"}]},{"m":9,"d":17,"wd":"周四","items":[{"p":"放課後","cn":"带女教皇面具，和山岸风花对话，对话选31，女教皇LV9","jp":"","tag":"sl"},{"p":"夜","cn":"①和荒原真次郎对话拿到水果刀 ②带正义面具，和天田乾对话，对话选1221122，正义LV3","jp":"","tag":"sl"}],"notes":["夜里与荒垣真次郎对话取「水果刀」（#79，10/2 截止）"]},{"m":9,"d":18,"wd":"周五","items":[{"p":"夜","cn":"睡觉","jp":"","tag":"sl"},{"p":"","cn":"台风","jp":"台風","tag":"event"}],"notes":["今日起开放四身合体（#36 前置）"]},{"m":9,"d":19,"wd":"周六","items":[{"p":"","cn":"感冒（生病）","jp":"風邪","tag":"event"}],"notes":["感冒中：可去保健室选「不干」拿剧药（#16）"],"dEnd":20},{"m":9,"d":21,"wd":"周一","items":[{"p":"昼","cn":"带刑死者面具，到长鸣神社见小女孩，对话选1，刑死者MAX","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸对话，对话选11221，刚毅LV7","jp":"","tag":"sl"}],"notes":["前置续篇：#36 #42 #43 #48 #51 #52（完成前置后自动可接）"]},{"m":9,"d":22,"wd":"周二","items":[{"p":"昼","cn":"到神社抽签-山岸风花","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":9,"d":23,"wd":"周三","items":[{"p":"昼","cn":"到神社抽签-岳羽由加莉","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具，和虎狼丸散步","jp":"","tag":"sl"}]},{"m":9,"d":24,"wd":"周四","items":[{"p":"放課後","cn":"带隐者面具，到保健室，对话选112，隐者LV8","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选2222，正义LV4","jp":"","tag":"sl"}]},{"m":9,"d":25,"wd":"周五","items":[{"p":"放課後","cn":"和岳羽由加莉对话，恋爱MAX","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选11222，月亮LV7","jp":"","tag":"sl"}]},{"m":9,"d":26,"wd":"周六","items":[{"p":"昼","cn":"课堂提问，四元数（3）","jp":"","tag":"other"},{"p":"放課後","cn":"带女教皇面具，找山岸风花，女教皇MAX","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选2，月亮LV8","jp":"","tag":"sl"}]},{"m":9,"d":27,"wd":"周日","items":[{"p":"昼","cn":"拒绝一切邀约，到长鸣神社找瘦弱的青年，对话选1，太阳LV5","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}],"collect":[{"kind":"tv","d":"9/27","price":18800,"items":[["ミドルグロウ","中级成长",1],["野菜アプリ","蔬菜应用",4]],"wd":"周日","conflict":true,"busyCn":"拒绝一切邀约，到长鸣神社找瘦弱的青年，对话选1，太阳LV5","busyTag":"sl","ok":false}]},{"m":9,"d":28,"wd":"周一","items":[{"p":"放課後","cn":"带战车面具，和岩琦里绪对话，对话选11，战车LV9","jp":"","tag":"sl"},{"p":"夜","cn":"和荒原真次郎对话，对话选1112112，月亮LV9","jp":"","tag":"sl"}]},{"m":9,"d":29,"wd":"周二","items":[{"p":"放課後","cn":"带隐者面具，到保健室，对话选1121111，隐者LV9","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":9,"d":30,"wd":"周三","items":[{"p":"放課後","cn":"带节制面具，和贝贝对话，对话选1221，节制LV6","jp":"","tag":"sl"},{"p":"夜","cn":"到商店街的派出所交谈获得老旧怀表然后回宿舍和荒原真次郎对话，对话选13，月亮MAX","jp":"","tag":"sl"}]},{"m":10,"d":1,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，不闭眼，知识+2","jp":"","tag":"other"},{"p":"放課後","cn":"带隐者面具，到保健室，对话选21，隐者MAX","jp":"","tag":"sl"},{"p":"夜","cn":"①和艾吉斯对话获得机油 ②带正义面具，和天田乾对话，对话选213221，正义LV5","jp":"","tag":"sl"}],"notes":["夜里与艾吉斯对话取「机油」（#80，10/2 截止）"]},{"m":10,"d":2,"wd":"周五","items":[{"p":"放課後","cn":"带节制面具，和贝贝对话，对话选2，节制LV7","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，先进去完成委托79、80，然后接取33、34、35，一口气打到最顶，并且完成委托任务。在回宿舍前确保期限任务全部完成 122F BOSS弱点冰，无效火和雷 135F BOSS没有弱点，打击无效，注意好恢复，被恐怖了可能会秒杀","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#33 #34 #35 #79 #80"]},{"m":10,"d":3,"wd":"周六","items":[{"p":"昼","cn":"不闭眼，知识+2","jp":"","tag":"stat"},{"p":"放課後","cn":"到神社抽签-网球部","jp":"","tag":"sl"},{"p":"夜","cn":"①和荒垣真次郎对话，选和荒原度过，依然想要共度时光，然后进入对话选2121122，成为恋人关系 ②如果你和我一样，无法代入这个视角和男性恋爱，就去铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":10,"d":4,"wd":"周日","items":[{"p":"影時間","cn":"头目「刚毅 ＆ 命运」战","jp":"ボス「ストレングス＆フォーチュン」戦","tag":"dungeon"}]},{"m":10,"d":5,"wd":"周一","items":[{"p":"夜","cn":"睡觉","jp":"","tag":"sl"},{"p":"放課後","cn":"强制事件","jp":"強制イベント","tag":"event"}],"notes":["委托解禁：#39 #40 #41 #61 #71（#39 #40 #41 至 11/1）","前置续篇：#38（完成前置后自动可接）","#61 头盔：自今日起去职员室 8 次（上学日）"]},{"m":10,"d":6,"wd":"周二","items":[{"p":"放課後","cn":"到神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"},{"p":"影時間","cn":"谜之少年 社群 R6→R8（自动进行）","jp":"謎の少年コミュ6→8※自動進行","tag":"sl"}]},{"m":10,"d":7,"wd":"周三","items":[{"p":"昼","cn":"课堂提问，为了使观众兴奋（1）","jp":"","tag":"other"},{"p":"放課後","cn":"到神社抽签-虎狼丸","jp":"","tag":"sl"},{"p":"夜","cn":"①到天鹅绒房间接取委托61 ②到铜叶商业街最右侧游戏店玩猜谜游戏，知识+4","jp":"","tag":"stat"}]},{"m":10,"d":8,"wd":"周四","items":[{"p":"放課後","cn":"①到教职员室（委托任务61） ②到神社抽签-天田乾","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2","jp":"","tag":"stat"}]},{"m":10,"d":9,"wd":"周五","items":[{"p":"昼","cn":"不闭眼，知识+2","jp":"","tag":"stat"},{"p":"放課後","cn":"①到教职员室（委托任务61） ②到神社抽签-伊织顺平","jp":"","tag":"sl"},{"p":"夜","cn":"到自己的房间内学习，知识+2，知识MAX（如果前面和荒原谈恋爱了，这里不会MAX）","jp":"","tag":"stat"}]},{"m":10,"d":10,"wd":"周六","items":[{"p":"放課後","cn":"①到教职员室（委托任务61） ②自由活动（如果只是没MAX到神社捐香火钱，就是中间的设施，知识MAX）","jp":"","tag":"other"},{"p":"夜","cn":"带刚毅面具，和虎狼丸散步","jp":"","tag":"sl"}]},{"m":10,"d":11,"wd":"周日","items":[{"p":"昼","cn":"①电视购物看自己 ②到长鸣神社，和瘦弱男青年对话，对话选11，太阳LV6","jp":"","tag":"sl"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"10/11","price":24000,"items":[["ラジコン下駄","遥控木屐",1],["はぐれカップ麺","流浪杯面",5]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":10,"d":12,"wd":"周一","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动 10月13-16日 期中考试 答案“2年”（1）、“摩西”（1）、“在摩擦系数为0的坡道上了”（2）、“15岁”（3）","jp":"","tag":"other"}]},{"m":10,"d":13,"wd":"周二","items":[{"p":"昼","cn":"期中考试回答「2年」","jp":"回答で2年を選ぶ中間テスト","tag":"exam"}]},{"m":10,"d":14,"wd":"周三","items":[{"p":"昼","cn":"期中考试回答「モーゼ」（摩西）","jp":"回答でモーゼを選ぶ中間テスト","tag":"exam"}]},{"m":10,"d":15,"wd":"周四","items":[{"p":"昼","cn":"期中考试回答「摩擦係数ゼロの坂道の上」（摩擦系数为零的坡道上）","jp":"回答で摩擦係数ゼロの坂道の上を選ぶ中間テスト","tag":"exam"}]},{"m":10,"d":16,"wd":"周五","items":[{"p":"昼","cn":"期中考试回答「15歳」","jp":"回答で15歳を選ぶ中間テスト","tag":"exam"}]},{"m":10,"d":17,"wd":"周六","items":[{"p":"放課後","cn":"①到教职员室（委托任务61） ②自由活动","jp":"","tag":"other"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"},{"p":"昼","cn":"期中考试","jp":"中間テスト","tag":"exam"}]},{"m":10,"d":18,"wd":"周日","items":[{"p":"昼","cn":"①拒绝邀约，电视购物看自己 ②到长鸣神社和左侧的男青年对话，对话选2，太阳LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"10/18","price":45000,"items":[["パール","珍珠",2],["トパーズ","黄玉",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":10,"d":19,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，14种（2）","jp":"","tag":"other"},{"p":"放課後","cn":"①到教职员室（委托任务61） ②带战车面具见岩琦里绪，战车MAX","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具和虎狼丸对话，对话选22，刚毅LV8","jp":"","tag":"sl"}]},{"m":10,"d":20,"wd":"周二","items":[{"p":"放課後","cn":"①到教职员室（委托任务61），然后和桐条美鹤对话拿奖励 ②带魔术师面具，回教室和伊织顺平对话，对话选2111，魔术师LV9","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选1","jp":"","tag":"sl"}]},{"m":10,"d":21,"wd":"周三","items":[{"p":"放課後","cn":"①到教职员室（委托任务61） ②带皇帝面具，到学生会活动室，对话选11，皇帝LV6","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":10,"d":22,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，薄荷（2）","jp":"","tag":"other"},{"p":"放課後","cn":"①到教职员室（委托任务61） ②带魔术师面具，回教室和伊织顺平对话","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选112，正义LV6","jp":"","tag":"sl"}]},{"m":10,"d":23,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，布拉瓦次基夫人（2）","jp":"","tag":"other"},{"p":"放課後","cn":"带星星面具，和真田明彦见面，对话选1221，星星LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":10,"d":24,"wd":"周六","items":[{"p":"放課後","cn":"到神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具和虎狼丸散步","jp":"","tag":"sl"}]},{"m":10,"d":25,"wd":"周日","items":[{"p":"昼","cn":"到长鸣神社和左侧男青年对话，对话选12，太阳LV8","jp":"","tag":"sl"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 164 层","jp":"┗164階まで到達","tag":"dungeon"},{"p":"影時間","cn":"┗救出 149 层的失踪者","jp":"┗149階の失踪者救出","tag":"dungeon"},{"p":"影時間","cn":"※营救失败会导致神社女孩社群消失","jp":"※救出失敗で神社の女の子コミュ消失","tag":"sl"}],"collect":[{"kind":"tv","d":"10/25","price":29800,"items":[["暴走王の証","暴走王之证",1,true],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社和左侧男青年对话，对话选12，太阳LV8","busyTag":"sl","ok":false}]},{"m":10,"d":26,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，丼（3）","jp":"","tag":"other"},{"p":"放課後","cn":"带星星面具，和真田明彦对话，对话选212，星星LV8","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":10,"d":27,"wd":"周二","items":[{"p":"放課後","cn":"带节制面具和贝贝见面，对话选1，节制LV8","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选22，正义LV7","jp":"","tag":"sl"}]},{"m":10,"d":28,"wd":"周三","items":[{"p":"放課後","cn":"带节制面具和贝贝见面","jp":"","tag":"sl"},{"p":"夜","cn":"带刚毅面具和虎狼丸对话，对话选22，刚毅LV9","jp":"","tag":"sl"}]},{"m":10,"d":29,"wd":"周四","items":[{"p":"昼","cn":"课堂提问，乳糖酶（3）","jp":"","tag":"other"},{"p":"放課後","cn":"到神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具和天田乾对话","jp":"","tag":"sl"}]},{"m":10,"d":30,"wd":"周五","items":[{"p":"放課後","cn":"带星星面具，和真田明彦对话，对话选12131，星星LV9（恋爱关系）","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":10,"d":31,"wd":"周六","items":[{"p":"放課後","cn":"到神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"}]},{"m":11,"d":1,"wd":"周日","items":[{"p":"昼","cn":"①电视购物看自己 ②到神社和左侧的男青年对话，对话选2，太阳LV9","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，完成全部期限任务，救出刑死者的小女孩 146F BOSS注意好恢复，BOSS是雷属性技能 160F BOSS 反射打击和贯通，无效光和暗，魔法攻击好一些","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#39 #40 #41"],"collect":[{"kind":"tv","d":"11/1","price":49800,"items":[["月影の苦無","月影苦无",1,true],["反魂香","反魂香",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":11,"d":2,"wd":"周一","items":[{"p":"放課後","cn":"到神社抽签-学生会","jp":"","tag":"sl"},{"p":"夜","cn":"睡觉","jp":"","tag":"sl"}]},{"m":11,"d":3,"wd":"周二","items":[{"p":"影時間","cn":"头目「鹰也 ＆ 仁」战","jp":"ボス「タカヤ＆ジン」戦","tag":"dungeon"},{"p":"影時間","cn":"头目「倒悬者」战","jp":"ボス「ハングドマン」戦","tag":"dungeon"}]},{"m":11,"d":4,"wd":"周三","items":[{"p":"昼","cn":"谜之少年 社群 R9→R10（自动进行）","jp":"謎の少年コミュ9→10※自動進行","tag":"sl"},{"p":"放課後","cn":"因剧情事件无法行动","jp":"イベントのため行動不能","tag":"event"},{"p":"夜","cn":"特别课外活动部 社群 R6→R7（自动进行）","jp":"特別課外活動部コミュ6→7※自動進行","tag":"sl"}]},{"m":11,"d":5,"wd":"周四","items":[{"p":"夜","cn":"自由活动","jp":"","tag":"other"},{"p":"放課後","cn":"因剧情事件无法行动","jp":"イベントのため行動不能","tag":"event"}],"notes":["委托解禁：#44 #45 #46 #62 #63 #67（#44 #45 #63 #67 至 11/30；#46 至 12/29）","前置续篇：#59 #64 #65（完成前置后自动可接）"]},{"m":11,"d":6,"wd":"周五","items":[{"p":"放課後","cn":"带节制面具，找贝贝，对话选2，节制LV9","jp":"","tag":"sl"},{"p":"夜","cn":"①到宿舍2楼和顺平对话，选“即便如此也该去见她” ②自由活动","jp":"","tag":"other"}],"notes":["前置续篇：#54（完成前置后自动可接）"]},{"m":11,"d":7,"wd":"周六","items":[{"p":"昼","cn":"课堂提问，冬天最好的是早晨（1）","jp":"","tag":"other"},{"p":"放課後","cn":"①到天鹅绒房间接取委托59.并完成 ②到神社抽签-真田明彦","jp":"","tag":"sl"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"}]},{"m":11,"d":8,"wd":"周日","items":[{"p":"昼","cn":"①拒绝邀约，电视购物 ②到长鸣神社找瘦弱男青年，太阳MAX","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"11/8","price":19800,"items":[["ルビー","红宝石",1],["サファイア","蓝宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":11,"d":9,"wd":"周一","items":[{"p":"放課後","cn":"①命运LV1 ②带星星面具和真田明彦对话，星星MAX","jp":"","tag":"sl"},{"p":"夜","cn":"和虎狼丸对话，刚毅MAX","jp":"","tag":"sl"}]},{"m":11,"d":10,"wd":"周二","items":[{"p":"放課後","cn":"到神社抽签-天田乾","jp":"","tag":"sl"},{"p":"夜","cn":"带正义面具，和天田乾对话，对话选111，正义LV8","jp":"","tag":"sl"}]},{"m":11,"d":11,"wd":"周三","items":[{"p":"放課後","cn":"到神社抽签-天田乾","jp":"","tag":"sl"},{"p":"夜","cn":"①和1楼的顺平对话，选“旅行见闻就可以咯” ②准备好命运面具，然后自由活动","jp":"","tag":"other"}]},{"m":11,"d":12,"wd":"周四","items":[{"p":"昼","cn":"和凌时对话选121，命运LV2 课堂提问，奥义书（1）","jp":"","tag":"other"},{"p":"放課後","cn":"①到天鹅绒房间接取委托62、63、67 ②到神社抽签-学生会","jp":"","tag":"sl"},{"p":"夜","cn":"①和虎狼丸对话得狗粮 ②带正义面具，和天田乾对话，对话选1，正义LV9","jp":"","tag":"sl"}],"notes":["夜里与虎狼丸对话取「高级狗粮」（#63，11/30 截止）"]},{"m":11,"d":13,"wd":"周五","items":[{"p":"放課後","cn":"带命运面具，和望月绫时对话，对话选21，命运LV3","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":11,"d":14,"wd":"周六","items":[{"p":"放課後","cn":"到神社抽签-天田乾","jp":"","tag":"sl"},{"p":"夜","cn":"①和1楼的顺平对话，选“不要放弃啊” ②自由活动","jp":"","tag":"other"}]},{"m":11,"d":15,"wd":"周日","items":[{"p":"昼","cn":"答应望月绫时邀约，对话选3122，命运LV4","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"11/15","price":59800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["パワフルプロテイン","强力蛋白粉",8]],"wd":"周日","conflict":true,"busyCn":"答应望月绫时邀约，对话选3122，命运LV4","busyTag":"sl","ok":false}]},{"m":11,"d":16,"wd":"周一","items":[{"p":"放課後","cn":"带皇帝面具，到学生会活动室，对话选2，皇帝LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":11,"d":17,"wd":"周二","items":[{"p":"","cn":"修学旅行","jp":"修学旅行","tag":"event"}],"notes":["修学旅行：旅馆自动贩卖机买「关东煮汁」（#62 前置），回校后到 1F 连廊找女学生"],"collect":[{"kind":"event","title":"修学旅行","desc":"11/17–20 修学旅行；11/19 选「好啊」才能继续推进部分社群；委托 #62 的关东煮汁在此购买。","note":"固定剧情，不占自由行动；注意 11/19 的选项。"}]},{"m":11,"d":18,"wd":"周三","items":[{"p":"","cn":"修学旅行","jp":"修学旅行","tag":"event"}]},{"m":11,"d":19,"wd":"周四","items":[{"p":"昼","cn":"望月绫时 社群 R4→R5","jp":"望月綾時コミュ4→5","tag":"sl"},{"p":"昼","cn":"※修学旅行中不选「好啊」的话，后续社群无法推进","jp":"※「いいよ」を選択しないと以降のコミュが進行しない修学旅行","tag":"sl"}]},{"m":11,"d":20,"wd":"周五","items":[{"p":"夜","cn":"自由活动","jp":"","tag":"other"},{"p":"昼","cn":"修学旅行","jp":"修学旅行","tag":"event"}]},{"m":11,"d":21,"wd":"周六","items":[{"p":"放課後","cn":"①到学校柿子树那里给树旁的女生饮料花5000买任务物品，回天鹅绒房间交任务 ②到教职员室前走廊和桐条美鹤对话，女帝LV1","jp":"","tag":"sl"},{"p":"夜","cn":"①和天田乾对话，拿手办，回天鹅绒房间交任务，确保身上有命运面具 ②自由活动","jp":"","tag":"other"}],"notes":["夜里与天田乾对话取「手办」（#67，11/30 截止）"]},{"m":11,"d":22,"wd":"周日","items":[{"p":"夜","cn":"①到宿舍1楼和顺平对话，选“你就尽自己所能吧” ②自由活动","jp":"","tag":"other"},{"p":"昼","cn":"望月绫时 社群 R5→R6（自动发生）","jp":"望月綾時コミュ5→6※自動発生","tag":"sl"},{"p":"影時間","cn":"头目「千鸟」战","jp":"ボス「チドリ」戦","tag":"dungeon"}],"collect":[{"kind":"tv","d":"11/22","price":44800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["ダイエットフード改","减肥食品·改",8]],"wd":"周日","conflict":true,"busyCn":"望月绫时 社群 R5→R6（自动发生）","busyTag":"sl","ok":false}]},{"m":11,"d":23,"wd":"周一","items":[{"p":"昼","cn":"到神社抽签-天田乾","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动，保证身上有命运面具","jp":"","tag":"other"}]},{"m":11,"d":24,"wd":"周二","items":[{"p":"","cn":"体验学习（学力）","jp":"体験学習","tag":"stat"}]},{"m":11,"d":25,"wd":"周三","items":[{"p":"","cn":"体验学习（学力）","jp":"体験学習","tag":"stat"}]},{"m":11,"d":26,"wd":"周四","items":[{"p":"","cn":"体验学习（学力）","jp":"体験学習","tag":"stat"}]},{"m":11,"d":27,"wd":"周五","items":[{"p":"放課後","cn":"对话选12，命运LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"},{"p":"昼","cn":"望月绫时 社群 R6→R7（自动发生）","jp":"望月綾時コミュ6→7※自動発生","tag":"sl"}]},{"m":11,"d":28,"wd":"周六","items":[{"p":"放課後","cn":"带女帝面具（和魂+独角兽合成）找桐条美鹤，对话选1，女帝LV2","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动，保证身上有命运面具","jp":"","tag":"other"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达 214 层","jp":"┗214階まで到達","tag":"dungeon"}]},{"m":11,"d":29,"wd":"周日","items":[{"p":"昼","cn":"接受望月绫时邀约，对话选221，命运LV8","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，完成所有期限的任务，打不完最后，可以下次来，注意任务期限时间 171F BOSS，雷吸收，光暗无效，带雷耐性或者雷无效的P就好 180F BOSS，光、暗、斩击无效，风和火耐性 190F BOSS， 反射光，无弱点，这个BOSS可以混乱 201F BOSS，光和暗无效，无弱点，BOSS会频繁魅惑，注意恢复就好 211F BOSS，基本所有属性都会无效或者反射，建议使用物理或者万能的伤害","jp":"","tag":"sl"}],"collect":[{"kind":"tv","d":"11/29","price":79800,"items":[["デスウォーカー","死亡行者",1,true],["ラストジャッジ","最终审判",2]],"wd":"周日","conflict":true,"busyCn":"接受望月绫时邀约，对话选221，命运LV8","busyTag":"sl","ok":false}]},{"m":11,"d":30,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，两样都做（3）","jp":"","tag":"other"},{"p":"放課後","cn":"带皇帝面具，到学生会活动室，对话选11，皇帝LV8","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"notes":["⚠ 委托截止：#44 #45 #59 #63 #67"]},{"m":12,"d":1,"wd":"周二","items":[{"p":"放課後","cn":"带命运面具，和望月绫时对话，对话选121，命运LV9","jp":"","tag":"sl"},{"p":"夜","cn":"和天田乾对话，对话选2，正义MAX","jp":"","tag":"sl"}]},{"m":12,"d":2,"wd":"周三","items":[{"p":"放課後","cn":"带皇帝面具，到学生会活动室，对话选1，皇帝LV9","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":3,"wd":"周四","items":[{"p":"夜","cn":"自由活动","jp":"","tag":"other"},{"p":"放課後","cn":"强制事件","jp":"強制イベント","tag":"event"}]},{"m":12,"d":4,"wd":"周五","items":[{"p":"放課後","cn":"到神社抽签-学生会","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"notes":["委托解禁：#49 #50（#49 #50 至 12/29）","前置续篇：#60（完成前置后自动可接）","#60 需平日白天去天鹅绒房间选「出かける」（假日不可）"]},{"m":12,"d":5,"wd":"周六","items":[{"p":"放課後","cn":"①到天鹅绒房间接取委托60并完成 ②自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":6,"wd":"周日","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"12/6","price":59800,"items":[["ハイグロウ","高级成长",1],["ルビー","红宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":12,"d":7,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，臭氧（1）","jp":"","tag":"other"},{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":8,"wd":"周二","items":[{"p":"放課後","cn":"带节制面具，见贝贝，对话选11，节制MAX","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":9,"wd":"周三","items":[{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":10,"wd":"周四","items":[{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":11,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，不可修改的言论（1）","jp":"","tag":"other"},{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":12,"wd":"周六","items":[{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":13,"wd":"周日","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动 12月14日-18日 期末考试 “1156年”（3）、“氯化镁”（4）、“Konsento”（1）、“因为很显眼”（3）、“偷懒”（4）","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"12/13","price":99800,"items":[["ソーマ","索玛",1],["ウムギウォーター","乌姆吉水",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":12,"d":14,"wd":"周一","items":[{"p":"昼","cn":"期末考试回答「1156年」","jp":"回答で1156年を選ぶ期末テスト","tag":"exam"}]},{"m":12,"d":15,"wd":"周二","items":[{"p":"昼","cn":"期末考试回答「塩化マグネシウム」（氯化镁）","jp":"回答で塩化マグネシウムを選ぶ期末テスト","tag":"exam"}]},{"m":12,"d":16,"wd":"周三","items":[{"p":"昼","cn":"期末考试回答「コンセント」（插座）","jp":"回答でコンセントを選ぶ期末テスト","tag":"exam"}]},{"m":12,"d":17,"wd":"周四","items":[{"p":"昼","cn":"期末考试回答「目立つから」（因为显眼）","jp":"回答で目立つからを選ぶ期末テスト","tag":"exam"}]},{"m":12,"d":18,"wd":"周五","items":[{"p":"昼","cn":"期末考试回答「サボる」（偷懒）","jp":"回答でサボるを選ぶ期末テスト","tag":"exam"}]},{"m":12,"d":19,"wd":"周六","items":[{"p":"放課後","cn":"带女帝面具，找桐条美鹤，对话选2112，女帝LV3","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":20,"wd":"周日","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"12/20","price":200000,"items":[["メディアラハン","梅迪亚拉翰",1],["チューインソウル","咀嚼灵魂",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}]},{"m":12,"d":21,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，鬼道（2）","jp":"","tag":"other"},{"p":"放課後","cn":"到学生会活动室，皇帝MAX","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":22,"wd":"周二","items":[{"p":"昼","cn":"课堂提问，euphoria（1）","jp":"","tag":"other"},{"p":"放課後","cn":"带女帝面具，和桐条美鹤对话，对话选211，女帝LV4","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":23,"wd":"周三","items":[{"p":"昼","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动，可以提前存档，看不同人的圣诞事件","jp":"","tag":"other"}]},{"m":12,"d":24,"wd":"周四","items":[{"p":"昼","cn":"上课时闭眼与否均可","jp":"授業で目を閉じないor閉じるどちらでも可","tag":"other"},{"p":"放課後","cn":"天田乾圣诞事件","jp":"天田乾クリスマスイベント","tag":"event"},{"p":"夜","cn":"天田乾圣诞事件","jp":"天田乾クリスマスイベント","tag":"event"}],"collect":[{"kind":"event","title":"圣诞事件","desc":"天田乾圣诞事件（白天 + 夜晚），女主线固定演出。","note":"固定剧情；若走天田线，建议当日保留好感道具。"}]},{"m":12,"d":25,"wd":"周五","items":[{"p":"放課後","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":26,"wd":"周六","items":[{"p":"放課後","cn":"带女帝面具，和桐条美鹤对话，对话选122，女帝LV5","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":12,"d":27,"wd":"周日","items":[{"p":"昼","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}],"collect":[{"kind":"tv","d":"12/27","price":178000,"items":[["ダイヤモンド","钻石",4],["パール","珍珠",5]],"wd":"周日","conflict":true,"busyCn":"到神社抽签-桐条美鹤","busyTag":"sl","ok":false}]},{"m":12,"d":28,"wd":"周一","items":[{"p":"放課後","cn":"自由行动","jp":"自由","tag":"other"},{"p":"夜","cn":"自由行动","jp":"自由","tag":"other"}]},{"m":12,"d":29,"wd":"周二","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"探索塔，注意完成限期任务","jp":"","tag":"sl"}],"notes":["⚠ 委托截止：#46 #49 #50"]},{"m":12,"d":30,"wd":"周三","items":[{"p":"放課後","cn":"自由行动","jp":"自由","tag":"other"},{"p":"夜","cn":"自由行动","jp":"自由","tag":"other"}]},{"m":12,"d":31,"wd":"周四","items":[{"p":"夜","cn":"会有结局选项，选第一个进入好结局，选第二个杀凌时进入坏结局 命运MAX，愚者MAX，审判LV1","jp":"","tag":"sl"}]},{"m":1,"d":1,"wd":"周五","items":[{"p":"昼","cn":"新年参拜事件","jp":"初詣イベント","tag":"event"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗未指定具体到达层数","jp":"┗特に到達する階の指定なし","tag":"dungeon"},{"p":"影時間","cn":"※除推进天田乾社群外，何时攻略都没问题","jp":"※天田乾コミュ進行以外は、いつ攻略しても問題ない","tag":"sl"},{"p":"影時間","cn":"┗制作武器合体用的人格面具","jp":"┗武器合体用のペルソナ作成","tag":"other"},{"p":"影時間","cn":"※想做最强装备的话建议尽早攻略","jp":"※最強装備を作りたいなら、攻略は早めがおすすめ","tag":"other"}],"notes":["委托解禁：#53 #55 #72","深层莫纳多开放：#53 #55 #72 可接，须在 1/31 前完成"],"collect":[{"kind":"event","title":"新年参拜","desc":"初詣事件（白天），固定演出。","note":"固定剧情，不占自由行动。"}]},{"m":1,"d":2,"wd":"周六","items":[{"p":"昼","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":3,"wd":"周日","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":4,"wd":"周一","items":[{"p":"昼","cn":"答应桐条美鹤的邀约，对话选1","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":5,"wd":"周二","items":[{"p":"昼","cn":"真田明彦 假日社群 R9（假日邀约）","jp":"真田明彦休日コミュ9","tag":"sl"},{"p":"夜","cn":"自由行动","jp":"自由","tag":"other"}]},{"m":1,"d":6,"wd":"周三","items":[{"p":"放課後","cn":"自由行动","jp":"自由","tag":"other"},{"p":"夜","cn":"自由行动","jp":"自由","tag":"other"}]},{"m":1,"d":7,"wd":"周四","items":[{"p":"昼","cn":"自由活动","jp":"","tag":"other"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":8,"wd":"周五","items":[{"p":"昼","cn":"课堂提问，土佐日记（2）","jp":"","tag":"other"},{"p":"放課後","cn":"和艾吉斯对话，永劫LV1","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":9,"wd":"周六","items":[{"p":"放課後","cn":"带女帝面具，见桐条美鹤，对话选221，女帝LV6","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":10,"wd":"周日","items":[{"p":"昼","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":11,"wd":"周一","items":[{"p":"昼","cn":"接受伊织顺平邀约，对话选2","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":12,"wd":"周二","items":[{"p":"放課後","cn":"带女帝面具，见桐条美鹤，对话选2，女帝LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":13,"wd":"周三","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选1，永劫LV2","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":14,"wd":"周四","items":[{"p":"放課後","cn":"带女帝面具，见桐条美鹤，对话选21221，女帝LV8","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":15,"wd":"周五","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选12，永劫LV3","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":16,"wd":"周六","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选121，永劫LV4","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":17,"wd":"周日","items":[{"p":"昼","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":18,"wd":"周一","items":[{"p":"昼","cn":"课堂提问，刻尔克（2）","jp":"","tag":"other"},{"p":"放課後","cn":"和艾吉斯对话，对话选1，永劫LV5","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":19,"wd":"周二","items":[{"p":"放課後","cn":"带女帝面具，见桐条美鹤，对话选1，女帝LV9","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":20,"wd":"周三","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选4，永劫LV6","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":21,"wd":"周四","items":[{"p":"放課後","cn":"千鸟生存事件","jp":"チドリ生存イベント","tag":"event"},{"p":"夜","cn":"自由行动","jp":"自由","tag":"other"}]},{"m":1,"d":22,"wd":"周五","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选111，永劫LV7","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":23,"wd":"周六","items":[{"p":"放課後","cn":"和艾吉斯对话，对话选22，永劫LV8","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":24,"wd":"周日","items":[{"p":"昼","cn":"到神社抽签-艾吉斯","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":25,"wd":"周一","items":[{"p":"放課後","cn":"到神社抽签-桐条美鹤","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":26,"wd":"周二","items":[{"p":"放課後","cn":"带永劫面具（星星迦温+愚者欧赛合成），和艾吉斯对话，对话选1，永劫LV9，如果等级不够，后面还有一天补永劫","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":27,"wd":"周三","items":[{"p":"放課後","cn":"和艾吉斯对话","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":28,"wd":"周四","items":[{"p":"放課後","cn":"和伊织顺平对话，魔术师MAX","jp":"","tag":"sl"},{"p":"夜","cn":"自由活动","jp":"","tag":"other"}]},{"m":1,"d":29,"wd":"周五","items":[{"p":"放課後","cn":"和艾吉斯对话，永劫MAX","jp":"","tag":"sl"},{"p":"夜","cn":"带虎狼丸散步","jp":"","tag":"sl"}]},{"m":1,"d":30,"wd":"周六","items":[{"p":"放課後","cn":"带女帝面具，见桐条美鹤，女帝MAX","jp":"","tag":"sl"},{"p":"夜","cn":"探索塔，打到顶，审判MAX","jp":"","tag":"sl"}]},{"m":1,"d":31,"wd":"周日","items":[{"p":"放課後","cn":"自由行动","jp":"自由","tag":"other"},{"p":"影時間","cn":"塔尔塔罗斯攻略","jp":"タルタロス攻略","tag":"dungeon"},{"p":"影時間","cn":"┗到达最上层","jp":"┗最上階まで到達","tag":"dungeon"},{"p":"影時間","cn":"※倪克斯讨伐队社群随塔尔塔罗斯攻略自动推进","jp":"※ニュクス討伐隊コミュはタルタロス攻略で自動進行","tag":"sl"},{"p":"影時間","cn":"┗攻略头目「仁」","jp":"┗ボス「ジン」攻略","tag":"dungeon"},{"p":"影時間","cn":"┗攻略头目「鹰也」","jp":"┗ボス「タカヤ」攻略","tag":"dungeon"},{"p":"影時間","cn":"┗攻略头目「倪克斯·虚影」","jp":"┗ボス「ニュクス・アバター」攻略","tag":"dungeon"}],"notes":["最后一天：限时委托与 #55 伊丽莎白战都在今日前完成"]}],"months":[{"m":4,"rows":17,"sl":7,"dd":1,"ex":0,"ev":2,"stat":13,"newly":[],"maxedCount":0},{"m":5,"rows":31,"sl":12,"dd":2,"ex":5,"ev":0,"stat":37,"newly":[],"maxedCount":0},{"m":6,"rows":30,"sl":37,"dd":3,"ex":0,"ev":1,"stat":21,"newly":[],"maxedCount":0},{"m":7,"rows":31,"sl":30,"dd":2,"ex":5,"ev":2,"stat":10,"newly":[],"maxedCount":0},{"m":8,"rows":31,"sl":32,"dd":2,"ex":0,"ev":2,"stat":18,"newly":[],"maxedCount":0},{"m":9,"rows":29,"sl":48,"dd":2,"ex":0,"ev":3,"stat":7,"newly":[],"maxedCount":0},{"m":10,"rows":31,"sl":39,"dd":2,"ex":5,"ev":1,"stat":7,"newly":[],"maxedCount":0},{"m":11,"rows":30,"sl":32,"dd":3,"ex":0,"ev":5,"stat":3,"newly":["谜之少年"],"maxedCount":1},{"m":12,"rows":31,"sl":13,"dd":0,"ex":5,"ev":2,"stat":0,"newly":[],"maxedCount":1},{"m":1,"rows":31,"sl":29,"dd":2,"ex":0,"ev":2,"stat":0,"newly":[],"maxedCount":1}],"builtAt":"2026-12-13"}</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('payload').textContent);
+  var DAYS = DATA.days;
+  var TAGS = [
+    {k:'all', label:'全部'},
+    {k:'sl', label:'社群'},
+    {k:'stat', label:'能力·自由'},
+    {k:'dungeon', label:'塔尔塔罗斯'},
+    {k:'event', label:'剧情·事件'},
+    {k:'exam', label:'考试'}
+  ];
+  var PERIOD = {'昼':'b-noon','放課後':'b-after','影時間':'b-dark','夜':'b-night','':'b-none'};
+
+  var state = {month:'all', q:'', tag:'all', jp:false, slOnly:false, reqOnly:false, colOnly:false};
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---- build rows once ----
+  var tbody = document.getElementById('tbody');
+  var frag = document.createDocumentFragment();
+  var lastM = null;
+
+  function segsOf(day){
+    var order = ['昼','放課後','影時間','夜',''];
+    var groups = [];
+    order.forEach(function(p){
+      var list = day.items.filter(function(i){ return i.p === p; });
+      if (list.length) groups.push({p:p, list:list});
+    });
+    return groups;
+  }
+
+  DAYS.forEach(function(day){
+    if (day.m !== lastM){
+      var mh = document.createElement('tr');
+      mh.className = 'mh';
+      mh.dataset.m = String(day.m);
+      mh.innerHTML = '<td colspan="2">' + day.m + '月<span class="mh-sub"></span></td>';
+      frag.appendChild(mh);
+      lastM = day.m;
+    }
+    var tr = document.createElement('tr');
+    tr.className = 'day';
+    tr.dataset.m = String(day.m);
+    tr.dataset.id = day.m + '-' + day.d;
+    tr.dataset.tags = day.items.map(function(i){ return i.tag; }).join(',');
+    var dateText = '';
+    var end = day.dEnd || day.d;
+    for (var dd = day.d; dd <= end; dd++) dateText += day.m + '/' + dd + ' ';
+    var searchText = (dateText + day.items.map(function(i){ return i.cn + ' ' + i.jp; }).join(' ')).toLowerCase();
+    if (day.notes) searchText += ' ' + day.notes.join(' ').toLowerCase();
+    if (day.collect) day.collect.forEach(function(c){
+      if (c.kind === 'tv') searchText += ' 通贩 ' + c.items.map(function(it){ return it[1]; }).join(' ');
+      else searchText += ' ' + (c.title || '') + ' ' + (c.desc || '');
+    });
+    tr.dataset.q = searchText;
+    tr.dataset.req = day.notes ? '1' : '';
+    tr.dataset.col = day.collect ? '1' : '';
+
+    var we = day.wd === '周六' || day.wd === '周日';
+    var dateLabel = day.dEnd ? day.m + '/' + day.d + '–' + day.dEnd : day.m + '/' + day.d;
+    var spanTitle = day.dEnd ? '共 ' + (day.dEnd - day.d + 1) + ' 天' : '';
+    var html = '<td class="date"><span class="md"' + (spanTitle ? ' title="' + spanTitle + '"' : '') + '>' + dateLabel + '</span>' +
+               '<span class="wd' + (we ? ' we' : '') + '">' + esc(day.wd) + '</span></td><td class="acts">';
+    segsOf(day).forEach(function(g){
+      var label = g.p || '剧情';
+      var bcls = PERIOD[g.p] || 'b-none';
+      html += '<div class="seg"><span class="badge ' + bcls + '">' + esc(label) + '</span><ul>';
+      g.list.forEach(function(i){
+        var note = /^[※┗]/.test(i.cn);
+        var blank = i.cn === '—';
+        html += '<li class="' + (blank ? 'blank' : note ? 'note' : '') + '">' + esc(i.cn) +
+                '<span class="jp">' + esc(i.jp) + '</span></li>';
+      });
+      html += '</ul></div>';
+    });
+    if (day.notes && day.notes.length){
+      html += '<div class="rnotes">' + day.notes.map(function(s){
+        var t = esc(s).replace(/#(\d+)/g, '<a href="p3p-requests.html#r$1">#$1</a>');
+        return '<div class="rnote">📜 ' + t + '</div>';
+      }).join('') + '</div>';
+    }
+    if (day.collect && day.collect.length){
+      html += '<div class="cnotes">' + day.collect.map(function(c){
+        if (c.kind === 'tv'){
+          var items = c.items.map(function(it){ return it[1] + '×' + it[2]; }).join('、');
+          if (c.conflict){
+            var why = c.busyTag === 'stat' ? '能力活动，舍弃会少一次属性' : '社群行动';
+            return '<div class="cnote warn">📺 通贩：<b>' + esc(items) + '</b> — 当天白天已排「' + esc(c.busyCn) + '」（' + why + '），<b>⚠ 与 MAX 冲突</b>；建议保 MAX，这一场需二周目或读档补买。</div>';
+          }
+          return '<div class="cnote ok">📺 通贩：<b>' + esc(items) + '</b> — 当天白天无 MAX 安排，可顺路购买。</div>';
+        }
+        return '<div class="cnote ok">🎏 ' + esc(c.title) + '：' + esc(c.desc) + '</div>';
+      }).join('') + '</div>';
+    }
+    html += '</td>';
+    tr.innerHTML = html;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+
+  // ---- month tabs ----
+  var months = [];
+  DAYS.forEach(function(d){ if (months.indexOf(d.m) === -1) months.push(d.m); });
+  var mc = document.getElementById('months');
+  var allBtn = document.createElement('button');
+  allBtn.className = 'mtab on';
+  allBtn.dataset.m = 'all';
+  allBtn.textContent = '全部';
+  mc.appendChild(allBtn);
+  months.forEach(function(m){
+    var b = document.createElement('button');
+    b.className = 'mtab';
+    b.dataset.m = String(m);
+    b.textContent = m + '月';
+    mc.appendChild(b);
+  });
+  function chooseMonth(m){
+    state.month = m;
+    Array.prototype.forEach.call(mc.children, function(el){
+      el.classList.toggle('on', el.dataset.m === m);
+    });
+    apply();
+  }
+  mc.addEventListener('click', function(e){
+    var b = e.target.closest('.mtab');
+    if (!b) return;
+    chooseMonth(b.dataset.m);
+  });
+
+  // ---- overview table ----
+  (function(){
+    var body = document.getElementById('ovBody');
+    if (!body || !DATA.months) return;
+    DATA.months.forEach(function(mo){
+      var tr = document.createElement('tr');
+      tr.dataset.m = String(mo.m);
+      var newly = mo.newly && mo.newly.length
+        ? mo.newly.join('、')
+        : '<span class="none">—</span>';
+      tr.innerHTML = '<td class="mon">' + mo.m + '月</td>' +
+        '<td>' + mo.rows + '</td>' +
+        '<td>' + mo.sl + '</td>' +
+        '<td>' + mo.dd + '</td>' +
+        '<td>' + mo.ex + '</td>' +
+        '<td>' + mo.ev + '</td>' +
+        '<td class="maxlist">' + newly + ' <span class="none">（累计 ' + mo.maxedCount + '）</span></td>';
+      tr.addEventListener('click', function(){
+        chooseMonth(String(mo.m));
+        document.getElementById('tbl').scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      body.appendChild(tr);
+    });
+  })();
+
+  // ---- tag chips ----
+  var cc = document.getElementById('chips');
+  TAGS.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'chip' + (t.k === 'all' ? ' on' : '');
+    b.dataset.k = t.k;
+    b.textContent = t.label;
+    cc.appendChild(b);
+  });
+  cc.addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.tag = b.dataset.k;
+    Array.prototype.forEach.call(cc.children, function(el){ el.classList.toggle('on', el === b); });
+    apply();
+  });
+
+  // ---- inputs ----
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){ state.q = q.value.trim().toLowerCase(); apply(); });
+  document.getElementById('jpToggle').addEventListener('change', function(e){
+    state.jp = e.target.checked;
+    document.body.classList.toggle('show-jp', state.jp);
+  });
+  document.getElementById('slOnly').addEventListener('change', function(e){
+    state.slOnly = e.target.checked; apply();
+  });
+  document.getElementById('reqOnly').addEventListener('change', function(e){
+    state.reqOnly = e.target.checked; apply();
+  });
+  document.getElementById('colOnly').addEventListener('change', function(e){
+    state.colOnly = e.target.checked; apply();
+  });
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+
+  // ---- apply filters ----
+  function apply(){
+    var visible = 0;
+    var perMonth = {};
+    var rows = tbody.children;
+    for (var i = 0; i < rows.length; i++){
+      var tr = rows[i];
+      if (!tr.classList.contains('day')){
+        tr.hidden = true; // month headers handled after
+        continue;
+      }
+      var ok = true;
+      if (state.month !== 'all' && tr.dataset.m !== state.month) ok = false;
+      if (ok && state.q && tr.dataset.q.indexOf(state.q) === -1) ok = false;
+      if (ok && state.tag !== 'all' && tr.dataset.tags.split(',').indexOf(state.tag) === -1) ok = false;
+      if (ok && state.slOnly && tr.dataset.tags.split(',').indexOf('sl') === -1) ok = false;
+      if (ok && state.reqOnly && tr.dataset.req !== '1') ok = false;
+      if (ok && state.colOnly && tr.dataset.col !== '1') ok = false;
+      tr.hidden = !ok;
+      if (ok){
+        visible++;
+        perMonth[tr.dataset.m] = (perMonth[tr.dataset.m] || 0) + 1;
+      }
+    }
+    // month headers
+    var showHeaders = state.month === 'all';
+    for (var j = 0; j < rows.length; j++){
+      var r = rows[j];
+      if (r.classList.contains('mh')){
+        var m = r.dataset.m;
+        r.hidden = !(showHeaders && perMonth[m] > 0);
+        var sub = r.querySelector('.mh-sub');
+        if (sub) sub.textContent = perMonth[m] ? perMonth[m] + ' 天' : '';
+      }
+    }
+    document.getElementById('empty').hidden = visible > 0;
+    document.getElementById('tbl').hidden = visible === 0;
+    updateStats(visible);
+  }
+
+  function updateStats(visible){
+    var sl = 0, dd = 0, ex = 0, ev = 0;
+    DAYS.forEach(function(d){
+      var hasSl = false, hasDd = false, hasEx = false, hasEv = false;
+      d.items.forEach(function(i){
+        if (i.tag === 'sl') hasSl = true;
+        if (i.tag === 'dungeon') hasDd = true;
+        if (i.tag === 'exam') hasEx = true;
+        if (i.tag === 'event') hasEv = true;
+        if (i.tag === 'sl') sl++;
+      });
+      if (hasDd) dd++;
+      if (hasEx) ex++;
+      if (hasEv) ev++;
+    });
+    var total = DAYS.reduce(function(a, d){ return a + d.items.length; }, 0);
+    var tvN = 0, tvC = 0, evN = 0;
+    DAYS.forEach(function(d){
+      (d.collect || []).forEach(function(c){
+        if (c.kind === 'tv'){ tvN++; if (c.conflict) tvC++; } else evN++;
+      });
+    });
+    document.getElementById('stats').innerHTML =
+      '当前显示 <b>' + visible + '</b> 天 / 共 <b>' + DAYS.length + '</b> 天' +
+      ' ・ 行动条目 <b>' + total + '</b> 条（社群 ' + sl + ' 条）' +
+      ' ・ 塔尔塔罗斯 <b>' + dd + '</b> 天 ・ 考试 <b>' + ex + '</b> 天 ・ 剧情 <b>' + ev + '</b> 天' +
+      ' ・ 通贩 <b>' + tvN + '</b> 场（冲突 <b>' + tvC + '</b>）・ 节日 <b>' + evN + '</b>';
+  }
+
+  // ---- deep link #4-20 ----
+  function jump(){
+    var m = location.hash.match(/^#(\d{1,2})-(\d{1,2})$/);
+    if (!m) return;
+    var sel = 'tr.day[data-id="' + m[1] + '-' + m[2] + '"]';
+    var el = document.querySelector(sel);
+    if (el){ if (el.scrollIntoView) el.scrollIntoView({block:'center'}); el.classList.add('hl'); }
+  }
+  // tag id for deep links
+  Array.prototype.forEach.call(tbody.querySelectorAll('tr.day'), function(tr){
+    if (!tr.dataset.id){ tr.dataset.id = tr.querySelector('.md').textContent.replace('/', '-'); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); }
+  });
+
+  apply();
+  jump();
+})();
+</script>
+</body>
+</html>

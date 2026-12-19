@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3P 全委托（80）完成方案</title>
+<style>
+  :root{
+    --bg:#eef1f7; --card:#ffffff; --ink:#1a2233; --muted:#6b7689; --line:#dfe4ee;
+    --navy:#101c3a; --blue:#2a4fbf; --gold:#c8963e; --ok:#2f6b3a;
+    --shadow:0 1px 2px rgba(16,28,58,.06),0 8px 24px rgba(16,28,58,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.55 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .hdr{background:linear-gradient(135deg,#101c3a 0%,#1c2e5e 55%,#2a4fbf 100%);color:#fff;padding:26px 28px 22px}
+  .hdr h1{margin:0 0 6px;font-size:22px;letter-spacing:.5px}
+  .hdr p{margin:0;color:#c8d3ee;font-size:13px}
+  .hdr .tagline{display:inline-block;margin-top:10px;padding:3px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:12px}
+  .hdr .hdr-link{display:inline-block;margin-left:14px;color:#ffd884;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(255,216,132,.5)}
+  .wrap{max-width:1120px;margin:18px auto 60px;padding:0 16px}
+  .panel{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .months,.chips{display:flex;flex-wrap:wrap;gap:6px}
+  .mtab,.chip{border:1px solid var(--line);background:#f7f9fc;color:var(--ink);padding:5px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+  .chip{border-radius:999px;font-size:12.5px;padding:5px 11px}
+  .mtab:hover,.chip:hover{border-color:#b9c6e4}
+  .mtab.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .chip.on{background:#e9eefb;border-color:#b9c6e4;color:var(--blue);font-weight:600}
+  .search{flex:1 1 220px;min-width:180px}
+  .search input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink);outline:none}
+  .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,79,191,.12)}
+  .toggles{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .toggles label{display:flex;gap:5px;align-items:center;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:#b9c6e4}
+  .bar{height:8px;background:#e6eaf3;border-radius:999px;overflow:hidden;margin:12px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a63d0,#2f6b3a);transition:width .25s}
+  .stats{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+  .stats b{color:var(--ink)}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  thead th{position:sticky;top:0;z-index:2;background:#f4f6fb;color:var(--muted);font-weight:600;font-size:12.5px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  tbody td{padding:10px 12px;border-bottom:1px solid #edf0f7;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f8faff}
+  tr.done td{opacity:.55}
+  tr.done .tt{text-decoration:line-through}
+  tr.hl td{background:#fff7e0}
+
+  td.ck{width:34px;text-align:center}
+  td.ck input{width:16px;height:16px;cursor:pointer;accent-color:var(--ok)}
+  td.no{width:44px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.tt{min-width:170px}
+  .tt b{font-weight:600}
+  .sub{display:block;font-size:11.5px;color:#9aa6bd;margin-top:2px}
+  .jp{display:none;color:#9aa6bd;font-size:12px}
+  body.show-jp .jp{display:inline}
+  .badge{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;margin-top:5px;color:#fff}
+  .t-收集{background:#4a76c9}.t-合成{background:#8a5bd0}.t-游览{background:#2f8f6a}.t-特殊{background:#c9873a}.t-战斗{background:#b64545}
+  td.when{white-space:nowrap;font-size:12.5px;color:#3c4658;width:112px}
+  .due{display:block;color:#b64545;font-weight:600;font-size:12px}
+  .due.none{color:#9aa6bd;font-weight:400}
+  td.rw{font-size:12.5px;color:#3c4658;width:150px}
+  td.how{font-size:12.5px;color:#3c4658;min-width:220px}
+  .dn{display:block;margin-top:6px;padding:5px 8px;background:#fbf7ec;border-left:3px solid #e0b45c;border-radius:0 6px 6px 0;font-size:12px;color:#7a5a1c}
+  .dn a{color:#8a5a00;font-weight:600;text-decoration:none;border-bottom:1px dotted}
+  .empty{padding:40px;text-align:center;color:var(--muted);background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+  .notes{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;margin-top:16px;font-size:13px;color:#3c4658}
+  .notes h2{font-size:14px;margin:0 0 8px;color:var(--navy)}
+  .notes ul{margin:0;padding-left:20px}
+  .notes li{margin:4px 0}
+  .notes a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(42,79,191,.3)}
+  .notes code{background:#f2f4fa;padding:1px 5px;border-radius:4px;font-size:12px}
+  @media (max-width:760px){.wrap{padding:0 8px}thead th,tbody td{padding:8px 8px}td.how,td.rw{min-width:0}}
+  @media print{
+    body{background:#fff}
+    .controls,.stats,.toggles,.notes .hint{display:none}
+    .hdr{display:none}
+    .wrap{max-width:none;margin:0;padding:0}
+    table{box-shadow:none;border:1px solid #ccc}
+    thead th{position:static;background:#eee}
+    tbody td{border-bottom:1px solid #ddd;padding:4px 6px}
+    tr{break-inside:avoid}
+    .bar{display:none}
+    .notes{box-shadow:none;border:1px solid #ddd;margin-top:8px}
+  }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <h1>P3P 全委托 · 完成方案</h1>
+  <p>Persona 3 Portable（2023 复刻版）· 女主线 · 天鹅绒房间 80 个委托</p>
+  <span class="tagline">截止 / 解禁 / 固定取件日 全覆盖</span>
+  <a class="hdr-link" href="p3p-schedule.html">🗓 回到逐日攻略表 →</a>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="controls">
+      <div class="months" id="months"></div>
+      <div class="search"><input id="q" type="search" placeholder="搜索：委托内容 / 素材 / 角色，如 抓娃娃、白金奖章" autocomplete="off"></div>
+      <button class="btn" id="printBtn">打印</button>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <div class="chips" id="chips"></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="undoOnly"> 只看未完成</label>
+        <label><input type="checkbox" id="limitOnly"> 只看限时</label>
+        <label><input type="checkbox" id="jpToggle"> 显示日文原文</label>
+      </div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <main>
+    <table id="tbl" aria-label="全委托一览">
+      <thead><tr><th></th><th>No.</th><th>委托内容</th><th>发生 / 期限</th><th>报酬</th><th>完成方法</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>没有符合条件的委托，换个关键词试试。</div>
+  </main>
+
+  <section class="notes">
+    <h2>使用说明与口径</h2>
+    <ul>
+      <li>共 <b>80</b> 个委托，按「发生月份」分组；带「前置」的续篇委托会在完成前置后自动出现，发生月按前置可用时间估算。</li>
+      <li>同时最多只能接 <b>3 个</b>；有限期的委托一旦过期未交会直接消失；<b>未接委托时</b>素材不会从敌人身上掉落，接了再进塔尔塔罗斯。</li>
+      <li>限时委托已标红。与日期相关的解禁、截止、固定取件日同时写进了逐日攻略表的 <code>📜 委托备注</code>。</li>
+      <li>「日期要点」里可点 <code>#编号</code> 跳回逐日表对应日期；逐日表里的 <code>#编号</code> 也能跳到这里。</li>
+      <li>#56 的期限存在攻略分歧：kamigame 写 5/31，部分中文攻略写 5/7，建议按 5/7 提前完成。</li>
+      <li>勾选进度保存在浏览器本地（localStorage），换浏览器/清缓存会丢失，可打印留档。</li>
+      <li>委托数据来源：<a href="https://kamigame.jp/p3p/page/247631869724650021.html" target="_blank" rel="noopener">kamigame 依頼一覧</a>；中文委托名与报酬参照 <a href="https://wiki.biligame.com/persona/P3P/全任务攻略" target="_blank" rel="noopener">bilibili wiki</a>，并按日文原文校正。</li>
+    </ul>
+  </section>
+</div>
+
+<script type="application/json" id="payload">[{"no":1,"title":"设法取得1个「甲虫外壳」吧","titleJp":"甲蟲の外殻を1つ入手せよ。","avail":"4/30","due":"5/7","reward":"12,000 元","rewardJp":"12,000円","how":"打倒第一区域「特贝尔」6～15F出现的「死甲虫」获得「甲虫外壳」（弱点属性为风）","howJp":"依頼を引き受けた状態で、世俗の庭テベルの6〜15Fに出現する死甲蟲を倒す","dep":0,"type":"收集","dateNote":""},{"no":2,"title":"设法取得《人工岛计划文件》吧","titleJp":"人工島計画文書を入手せよ。","avail":"4/30","due":"5/7","reward":"宝玉轮 ×1","rewardJp":"宝玉輪×1","how":"第一区域「特贝尔」最上层取得「人工岛计划文件01」，但注意14F有守护者，需要一定的LV才去挑战","howJp":"世俗の庭テベル16Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":3,"title":"想尝尝「肌肉增强饮」","titleJp":"マッスルドリンコが飲んでみたい。","avail":"4/30","due":"-","reward":"毛线针织衫（女主）×1","rewardJp":"男性主人公ダークジャケット×1女性主人公アンゴラニット×1","how":"取得「肌肉增强饮」（药店有买）或第一区域「特贝尔」6F的宝箱有很高确率得到","howJp":"・タルタロスで拾う・ポロニアンモールにある「青ひげ・ファーマシー」で購入する","dep":0,"type":"收集","dateNote":""},{"no":4,"title":"设法取得3个「古旧提灯」吧","titleJp":"古びたランタンを3つ入手せよ。","avail":"5/10","due":"6/6","reward":"大麦水 ×2","rewardJp":"ウムギウォーター×2","how":"打倒第二区域「阿尔卡」17～24层出现的「幽灵法师」获得3个「古旧提灯」，敌人耐性为火炎","howJp":"依頼を引き受けた状態で、奇顔の庭アルカ（前半）の17〜20Fに出現するファントムメイジを倒す","dep":0,"type":"收集","dateNote":""},{"no":5,"title":"设法取得《人工岛计划文件》吧·第2弹","titleJp":"人工島計画文書を入手せよ・その2","avail":"5/10","due":"6/6","reward":"复活 ×1","rewardJp":"リカーム×1","how":"第二区域「阿尔卡」40F取得「人工岛计划文件02」，注意此任务的时限比较短","howJp":"奇顔の庭アルカ（前半）40Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":6,"title":"创造拥有「回复」技能的「冰霜杰克」吧","titleJp":"ディアを持つジャックフロストを創造せよ。","avail":"5/10","due":"-","reward":"高开衩铠甲 ×1","rewardJp":"ハイレグアーマー×1","how":"合成一个持有「回复」技能的冰霜杰克（用皮可西跟独角兽合成即可）","howJp":"別記事で解説","dep":0,"type":"合成","dateNote":""},{"no":7,"title":"设法取得1个「铅质奖章」吧","titleJp":"鉛のメダルを1つ入手せよ。","avail":"5/10","due":"-","reward":"玩具弓 ×1","rewardJp":"おもちゃの弓×1","how":"打倒第一区域「特贝尔」6-15F出现的「宝物之手」获得「铅质奖章」","howJp":"依頼を引き受けた状態で、世俗の庭テベルの2〜15Fに出現する宝物の手を倒す","dep":0,"type":"收集","dateNote":""},{"no":8,"title":"创造拥有「攻击祝福」技能的「瓦尔基里」吧","titleJp":"タルカジャを持つヴァルキリーを創造せよ。※No.6の依頼達成後に発生","avail":"5/10","due":"-","reward":"墨色布料 ×1","rewardJp":"墨色の布×1","how":"合成一个持有「攻击祝福」技能的瓦尔基里（用佛钮司跟黄泉丑女合成即可）","howJp":"別記事で解説","dep":6,"type":"合成","dateNote":""},{"no":9,"title":"设法取得5个「铜质晶体」吧","titleJp":"銅製のコマを5つ入手せよ。","avail":"6/13","due":"7/5","reward":"西格玛驱动器 ×1","rewardJp":"シグマドライブ×1","how":"打倒第二区域「阿尔卡」41～46F出现的「青铜骰子」获得5个「铜质晶体」（弱点为电击）","howJp":"依頼を引き受けた状態で、奇顔の庭アルカ（後半）の41〜46Fに出現するブロンズダイスを倒す","dep":0,"type":"收集","dateNote":""},{"no":10,"title":"设法取得3个「黑蛇鳞片」吧","titleJp":"黒蛇のウロコを3つ入手せよ。","avail":"6/13","due":"7/5","reward":"46,000 元","rewardJp":"46,000円","how":"打倒第二区域「阿尔卡」41～63F出现的「情欲之蛇」获得3个「黑蛇鳞片」（弱点冰结）","howJp":"依頼を引き受けた状態で、奇顔の庭アルカ（後半）の41〜63Fに出現する情欲の蛇を倒す","dep":0,"type":"收集","dateNote":""},{"no":11,"title":"设法取得《人工岛计划文件》吧·第3弹","titleJp":"人工島計画文書を入手せよ・その3","avail":"6/13","due":"7/5","reward":"50,000 元","rewardJp":"50,000円","how":"第二区域「阿尔卡」64F取得「人工岛计划文件03」，但59F有守护者","howJp":"奇顔の庭アルカ（後半）64Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":12,"title":"设法取得1个「遮光器土偶」吧","titleJp":"遮光器土偶を1つ入手せよ。","avail":"6/10","due":"-","reward":"美鹤私服（冬）×1","rewardJp":"美鶴私服×1","how":"在古董屋用2个「绿松石」换取「遮光器土偶」","howJp":"ポロニアンモールにある眞宵堂でターコイズ2個と交換する","dep":0,"type":"收集","dateNote":""},{"no":13,"title":"设法取得可怕的巨大模型吧","titleJp":"不気味な巨大人形を入手せよ。","avail":"6/10","due":"-","reward":"光束长刀 ×1","rewardJp":"男性主人公包丁伝説×1女性主人公ビームナギナタ×1","how":"学校1F化学实验室获得「人体模型」","howJp":"依頼を引き受けた状態で、月光館学園1Fの化学実験室へ行く","dep":0,"type":"收集","dateNote":""},{"no":14,"title":"设法取得1个「钢质奖章」吧","titleJp":"鋼のメダルを1つ入手せよ。※No.7の依頼達成後に発生","avail":"5/10","due":"","reward":"钉刺球棒 ×1","rewardJp":"釘バット×1","how":"打倒第二区域「阿尔卡」17-63F出现的「财宝之手」获得「钢质奖章」","howJp":"依頼を引き受けた状態で、奇顔の庭アルカ（前半）17〜63Fに出現する財宝の手を倒す","dep":7,"type":"收集","dateNote":""},{"no":15,"title":"创造LV17以上的「奥伯隆」吧","titleJp":"レベル17以上のオベロンを創造せよ。※No.8の依頼達成後に発生","avail":"5/10","due":"-","reward":"真田私服（冬）×1","rewardJp":"真田私服（冬）×1","how":"带一个LV17以上的奥伯隆（合理利用皇帝的COMMU，皮可西跟南瓜灯杰克合体）","howJp":"アルプとキマイラを合体する","dep":8,"type":"合成","dateNote":""},{"no":16,"title":"请送「剧药」过来","titleJp":"劇薬を持ってきて。※No.13の依頼達成後に発生","avail":"6/10","due":"-","reward":"反魂香 ×1","rewardJp":"反魂香×1","how":"疲劳或风邪状态进入学校1F保健室选择「不干」取得","howJp":"体調が疲労または風邪の時に月光館学園の保健室へ行き、薬を飲まない選択肢を選ぶ（依頼を受けていると確定で貰える）","dep":13,"type":"特殊","dateNote":"疲劳/感冒时去保健室，选「不干」（不喝药）"},{"no":17,"title":"想要与学校有关的音乐CD","titleJp":"学校にちなんだ音楽CDが欲しい。※No.13の依頼達成後に発生","avail":"7/8","due":"-","reward":"橙色针织衫 ×1","rewardJp":"男性主人公ラグランTシャツ×1女性主人公オレンジカットソー×1","how":"学校2F放送室取得「月光音头CD」","howJp":"依頼を引き受けた状態で、月光館学園2Fの放送室へ行く","dep":13,"type":"收集","dateNote":""},{"no":18,"title":"设法取得5个「偶像碎片」吧","titleJp":"偶像の欠片を5つ入手せよ。","avail":"7/8","due":"8/4","reward":"大地符文 ×1","rewardJp":"大地シール×1","how":"打倒第三区域「亚巴扎」65～77层出现的「生成之雕像」获得5个「偶像碎片」（注意敌人是疾风魔法反射）","howJp":"依頼を引き受けた状態で、無骨の庭ヤバザ（前半）の65〜77Fに出現する生成の彫像を倒す","dep":0,"type":"收集","dateNote":""},{"no":19,"title":"设法取得3个「肮脏的齿轮」吧","titleJp":"汚れた歯車を3つ入手せよ。","avail":"7/8","due":"8/4","reward":"王之权杖 ×2","rewardJp":"ワンドオブキング×2","how":"打倒第三区域「亚巴扎」出现的「野性驱动」取得3个「肮脏的齿轮」（敌人为强敌，物理耐性）","howJp":"依頼を引き受けた状態で、無骨の庭ヤバザ（前半）の65〜101Fに出現するワイルドドライブを倒す","dep":0,"type":"收集","dateNote":""},{"no":20,"title":"设法取得《人工岛计划文件》吧·第4弹","titleJp":"人工島計画文書を入手せよ・その4","avail":"7/8","due":"8/4","reward":"逃走加速 ×1","rewardJp":"逃走加速×1","how":"第三区域「亚巴扎」89F获得「人工岛计划文件04」","howJp":"無骨の庭ヤバザ（前半）89Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":21,"title":"设法取得1个「青铜奖章」吧","titleJp":"ブロンズメダルを1つ入手せよ。※No.14の依頼達成後に発生","avail":"5/10","due":"-","reward":"曲棍球杆 ×1","rewardJp":"男性主人公鉄パイプ×1女性主人公ラクロススティック×1","how":"打倒第三区域「亚巴扎」65-113F出现的「至高之手」取得「青铜奖章」","howJp":"依頼を引き受けた状態で、無骨の庭ヤバザ（前半）の65〜113Fに出現する至高の手を倒す","dep":14,"type":"收集","dateNote":""},{"no":22,"title":"创造拥有「广域火焰」技能的「毘陀罗」吧","titleJp":"マハラギを持つヴェータラを創造せよ。※No.15の依頼達成後に発生","avail":"5/10","due":"-","reward":"点心钥匙 ×1","rewardJp":"お菓子の鍵×1","how":"合成持有「广域火焰」技能的毘陀罗（【刑死者】建御名方+【魔术师】花魄 ）","howJp":"別記事で解説","dep":15,"type":"合成","dateNote":""},{"no":23,"title":"创造拥有「斩击回避」技能的「欧特鲁斯」吧","titleJp":"斬撃見切りを持つオルトロスを創造せよ。※No.22の依頼達成後に発生","avail":"5/10","due":"-","reward":"由加莉私服（冬）×1","rewardJp":"ゆかり私服（冬）×1","how":"合成持有「斩击回避」技能的欧特鲁斯（罗刹天[那伽跟独角兽先合成]跟八歧大蛇合成）","howJp":"別記事で解説","dep":22,"type":"合成","dateNote":""},{"no":24,"title":"设法取得5个「皇冠的银发」吧","titleJp":"ティアラの銀髪を5つ入手せよ。","avail":"8/7","due":"9/3","reward":"御卵 ×2","rewardJp":"御卵×2","how":"打倒第三区域「亚巴扎」102～113层出现的「狂叫皇冠」取得5个「皇冠的银发」(弱点冰结)","howJp":"依頼を引き受けた状態で、無骨の庭ヤバザ（後半）の102〜113Fに出現する叫ぶティアラを倒す","dep":0,"type":"收集","dateNote":""},{"no":25,"title":"设法取得4个「骑士的缰绳」吧","titleJp":"騎士の手綱を4つ入手せよ。","avail":"8/7","due":"9/3","reward":"晓之足具 ×1","rewardJp":"暁の具足×1","how":"打倒第三区域「亚巴扎」90-113F出现的「凯旋骑士」取得5个「骑士的缰绳」（强敌类，物理攻击无效，弱点疾风）","howJp":"依頼を引き受けた状態で、無骨の庭ヤバザ（後半）の90〜113Fに出現する凱旋の騎士を倒す","dep":0,"type":"收集","dateNote":"强敌：物理无效，弱点疾风"},{"no":26,"title":"设法取得《人工岛计划文件》吧·第5弹","titleJp":"人工島計画文書を入手せよ・その5","avail":"8/7","due":"9/3","reward":"120,000 元","rewardJp":"120,000円","how":"第三区域「亚巴扎」114F获得「人工岛计划文件05」","howJp":"無骨の庭ヤバザ（後半）114Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":27,"title":"设法取得1个「白金手表」吧","titleJp":"プラチナウォッチを1つ入手せよ。※No.16の依頼達成後に発生","avail":"6/10","due":"-","reward":"美鹤私服（夏）×1","rewardJp":"美鶴私服（夏）×1","how":"在装饰品店用16000元买到（主人公LV26以上）","howJp":"主人公レベルを26以上にし、辰巳東交番で購入する","dep":16,"type":"收集","dateNote":""},{"no":28,"title":"请寻找带有我名字的饮料","titleJp":"私（姉）の名前が付いた飲み物を探して欲しい。※No.17の依頼達成後に発生","avail":"8/7","due":"-","reward":"顺平私服（夏）×1","rewardJp":"順平私服（夏）×1","how":"桐叶商店街前广场地下酒吧获得「女王伊丽莎白」（途中有选择项）","howJp":"依頼を引き受けた状態で、ポートアイランド駅の駅前広場はずれにある「Que sera sera」へ行く","dep":17,"type":"收集","dateNote":""},{"no":29,"title":"创造level33以上的「八束水臣津野命」吧","titleJp":"レベル33以上のオオミツヌを創造せよ。※No.23の依頼達成後に発生","avail":"5/10","due":"-","reward":"机械元素 ×1","rewardJp":"メカの素","how":"制作LV33以上的战车八束水臣津野命（佛劳洛斯跟奥伯隆合成）","howJp":"ナルキッソスとタケミカヅチを合体する","dep":23,"type":"合成","dateNote":""},{"no":30,"title":"设法取得1个「人造人」吧","titleJp":"ホムンクルスを1つ入手せよ。※No.27の依頼達成後に発生","avail":"6/10","due":"-","reward":"顺平私服（冬）×1","rewardJp":"順平私服（冬）×1","how":"85F的固定宝箱中OR第二区域「阿尔卡」27F以后的宝箱OR古董屋钻石×1･蓝宝石×1交换","howJp":"・無骨の庭ヤバザ（前半）85Fの宝箱を開ける・ポロニアンモールにある眞宵堂で、サファイヤ1個とダイヤモンド1個で交換する","dep":27,"type":"收集","dateNote":""},{"no":31,"title":"想见识神秘的美丽块状物","titleJp":"謎のキレイなピースを見てみたい。※No.28の依頼達成後に発生","avail":"9/6","due":"-","reward":"真田私服（夏）×1","rewardJp":"真田私服（夏）×1","how":"人工港湾岛站站前广场后巷麻将馆获得「麻将牌」（需勇气 Lv5 以上）","howJp":"依頼を引き受けた状態でポートアイランド駅の駅前広場はずれにある雀荘「赤鷹」へ行き、じゃんけんに勝つ（勇気5以上が必要）","dep":28,"type":"特殊","dateNote":"站前广场麻将馆「赤鹰」（需勇气 Lv5）"},{"no":32,"title":"设法取得1个「白银奖章」吧","titleJp":"シルバーメダルを1つ入手せよ。※No.21の依頼達成後に発生","avail":"7/9","due":"-","reward":"骨头 ×1","rewardJp":"骨×1","how":"打倒第四区域「崔亚」115-163F出现的「全盛之手」取得「白银奖章」","howJp":"依頼を引き受けた状態で、豪奢の庭ツイア（前半）の115〜138Fに出現する全盛の手を倒す","dep":21,"type":"收集","dateNote":""},{"no":33,"title":"设法取得5个「女帝的手镜」吧","titleJp":"女帝の手鏡を5つ入手せよ。","avail":"9/6","due":"10/2","reward":"飞速浅口鞋 ×1","rewardJp":"クイックパンプス×1","how":"打倒第四区域「崔亚」126～138出现的「伊迪亚修女」取得5个「女帝的手镜」（弱点属性电击）","howJp":"依頼を引き受けた状態で、豪奢の庭ツイア（前半）の126〜138Fに出現するイデアマザーを倒す","dep":0,"type":"收集","dateNote":""},{"no":34,"title":"设法取得3个「金黄色的太刀锷」","titleJp":"黄金色のつばを3つ入手せよ。","avail":"9/6","due":"10/2","reward":"巴士站牌 ×1","rewardJp":"バス停×1","how":"打倒第四区域「崔亚」115-138F出现的「白狼武者」取得3个「金黄色太刀锷」（强敌类）","howJp":"依頼を引き受けた状態で、豪奢の庭ツイア（前半）の126〜164Fに出現する白狼の武者を倒す","dep":0,"type":"收集","dateNote":"强敌：物理耐性，电击弱点"},{"no":35,"title":"设法取得《人工岛计划文件》吧·第6弹","titleJp":"人工島計画文書を入手せよ・その6","avail":"9/6","due":"10/2","reward":"宝玉 ×5","rewardJp":"宝玉×5","how":"第四区域「崔亚」139F取得「人工岛计划文件06」，但135F有守护者","howJp":"豪奢の庭ツイア（前半）139Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":"注意 135F 守护者"},{"no":36,"title":"创造「愚者·邪恶霜精」吧","titleJp":"愚者・ジャアクフロストを創造せよ。※No.29の依頼達成後に発生","avail":"9/21","due":"-","reward":"棒球衬衫 ×1","rewardJp":"ベースボールシャツ×1","how":"4身合体：【皇帝】霜精之王×【魔术师】冰霜杰克×【魔术师】南瓜灯杰克×【恋爱】麦布女王（9/18后才能进行4身合体）","howJp":"キングフロスト、ジャックフロスト、ジャックランタン、クイーンメイブを4身合体する","dep":29,"type":"合成","dateNote":"9/18 开放四身合体后合成"},{"no":37,"title":"想要3个冰霜杰克的玩偶","titleJp":"ジャックフロストの人形が3つ欲しい。","avail":"6/10","due":"-","reward":"杰克手套 ×1","rewardJp":"ジャック手袋×1","how":"桐叶商店街的娱乐中心门前抓娃娃机里抓3个「冰霜杰克」（成功率10%，周五～周日限定）","howJp":"金〜日に、ゲームセンター前にあるクレーンゲームで獲得する","dep":0,"type":"特殊","dateNote":"周五～周日，游戏厅前抓娃娃机（成功率约 10%）"},{"no":38,"title":"想尝尝迷人的寿司","titleJp":"魅惑のオスシを食べてみたい。※No.31の依頼達成後に発生","avail":"10/5","due":"-","reward":"地板刷 ×1","rewardJp":"デッキブラシ×1","how":"长鸣神社的鸟居后跟老婆婆对话获得「稻荷寿司」（学力LV最高）","howJp":"依頼を引き受けた状態で長鳴神社へ行き、稲荷の祠を調べる（学力6が必要）","dep":31,"type":"特殊","dateNote":"长鸣神社鸟居后老婆婆（需学力最高）"},{"no":39,"title":"设法取得3个「金色之轮」吧","titleJp":"金色の輪を3つ入手せよ。","avail":"10/5","due":"11/1","reward":"340,000 元","rewardJp":"340,000円","how":"打倒第四区域「崔亚」151～159F出现的「奇迹魔术师」取得3个「金色之轮」（弱点属性火炎，但冰反射）","howJp":"依頼を引き受けた状態で、豪奢の庭ツイア（後半）の151〜159Fに出現するワンダーマグスを倒す","dep":0,"type":"收集","dateNote":""},{"no":40,"title":"设法取得2个「鲜红色装甲板」吧","titleJp":"真紅の装甲板を2つ入手せよ。","avail":"10/5","due":"11/1","reward":"气息手镯 ×1","rewardJp":"気合の腕輪×1","how":"打倒第四区域「崔亚」140-163F出现的「真红炮车」取得2个「鲜红色装甲板」（斩，打击耐性，电击弱点）","howJp":"依頼を引き受けた状態で、豪奢の庭ツイア（後半）の140〜170Fに出現する真紅の砲座を倒す","dep":0,"type":"收集","dateNote":""},{"no":41,"title":"设法取得《人工岛计划文件》吧·第7弹","titleJp":"人工島計画文書を入手せよ・その7","avail":"10/5","due":"11/1","reward":"米吉多拉翁宝石 ×1","rewardJp":"メギドラオンジェム×1","how":"第四区域「崔亚」164F取得「人工岛计划文件07」","howJp":"豪奢の庭ツイア（前半）164Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":42,"title":"创造「月·基力梅卡拉」吧","titleJp":"月・ギリメカラを創造せよ。※No.36の依頼達成後に発生","avail":"9/21","due":"-","reward":"断线人偶 ×1","rewardJp":"糸の切れた人形×1","how":"【月】格鲁鲁×【魔术师】兰达×【恶魔】毘陀罗×【隐者】多罗伽","howJp":"グルル、ランダ、ヴェータラ、ターラカを4身合体する","dep":36,"type":"合成","dateNote":""},{"no":43,"title":"创造「法王·大僧正」吧","titleJp":"法王・だいそうじょうを創造せよ。※No.42の依頼達成後に発生","avail":"9/21","due":"-","reward":"天田私服（冬）×1","rewardJp":"天田私服（冬）×1","how":"【节制】密特拉×【战车】荒魂×【命运】奇魂×【恋爱】幸魂×【节制】和魂","howJp":"ミトラ、アラミタマ、クシミタマ、サキミタマ、ニギミタマを5身合体する","dep":42,"type":"合成","dateNote":""},{"no":44,"title":"设法取得6个「粉色羽毛」吧","titleJp":"ピンクの羽を6つ入手せよ。","avail":"11/5","due":"11/30","reward":"暴走王之证 ×1","rewardJp":"暴走王の証×1","how":"打倒第五区域「哈拉巴」181～189F出现的「博爱丘比特」取得6个「粉色羽毛」","howJp":"依頼を引き受けた状態で、焦炎の庭ハラバの181〜188Fに出現する博愛のクピドを倒す","dep":0,"type":"收集","dateNote":""},{"no":45,"title":"设法取得3个「月之石板」吧","titleJp":"月の石版を3つ入手せよ。","avail":"11/5","due":"11/30","reward":"宇宙符文 ×1","rewardJp":"宇宙シール×1","how":"打倒第五区域「哈拉巴」165-189F出现的「破坏之圣母」取得3个「月之石板」（弱点属性冰结）","howJp":"依頼を引き受けた状態で、焦炎の庭ハラバの191〜200Fに出現する破壊のマリアを倒す","dep":0,"type":"收集","dateNote":""},{"no":46,"title":"设法取得《人工岛计划文件》吧·最终弹","titleJp":"人工島計画文書を入手せよ・最終","avail":"11/5","due":"12/29","reward":"650,000 元","rewardJp":"650,000円","how":"第五区域「哈拉巴」214F取得「人工岛计划文件08」，但214F有守护者且时间限制很紧","howJp":"焦炎の庭ハラバ214Fにある宝箱を開ける","dep":0,"type":"收集","dateNote":""},{"no":47,"title":"设法取得2个「黄金奖章」吧","titleJp":"ゴールドメダルを2つ入手せよ。※No.32の依頼達成後に発生","avail":"9/10","due":"-","reward":"火箭飞拳 ×1","rewardJp":"ロケットパンチ×1","how":"打倒第五区域「哈拉巴」165-213F出现的「荣华之手」取得2个「黄金奖章」","howJp":"依頼を引き受けた状態で、焦炎の庭ハラバの165〜215Fに出現する栄華の手を倒す","dep":32,"type":"收集","dateNote":""},{"no":48,"title":"创造拥有「核热冲击」技能的「爱丽丝」吧","titleJp":"メギドを持つアリスを創造せよ。※No.43の依頼達成後に発生","avail":"9/21","due":"-","reward":"百合花瓣 ×1","rewardJp":"百合の花びら×1","how":"奈比洛斯（带核热冲击）+南瓜灯杰克＝哪吒（带核热冲击），然后4身合体：【恶魔】莉莉姆×【恋爱】皮可西×【战车】哪吒×【恋爱】纳西瑟斯","howJp":"別記事で解説","dep":43,"type":"合成","dateNote":""},{"no":49,"title":"设法取得3个「时之砂」吧","titleJp":"時の砂を3つ入手せよ。","avail":"12/4","due":"12/29","reward":"阿特拉斯之杖 ×1","rewardJp":"男性主人公天国×1女性主人公アトラススティック×1","how":"打倒第五区域「哈拉巴」202～210F出现的「恒久之沙漏」取得3个「时之砂」(斩击和贯通弱点)","howJp":"依頼を引き受けた状態で、焦炎の庭ハラバの202〜215Fに出現する恒久の砂時計を倒す","dep":0,"type":"收集","dateNote":""},{"no":50,"title":"设法取得3个「虹色之发」吧","titleJp":"虹色の髪を3つ入手せよ。","avail":"12/4","due":"12/29","reward":"欧米伽驱动器 ×1","rewardJp":"オメガドライブ×1","how":"打倒第五区域「哈拉巴」出现的「斗魂巨怪」取得3个「虹色之发」（强敌类，物理攻击无效，疾风弱点）","howJp":"依頼を引き受けた状態で、焦炎の庭ハラバの165〜235Fに出現する闘魂のギガスを倒す","dep":0,"type":"收集","dateNote":""},{"no":51,"title":"创造拥有「广域冰葬」技能的「莉莉丝」吧","titleJp":"マハブフダインを持つリリスを創造せよ。※No.48の依頼達成後に発生","avail":"9/21","due":"-","reward":"神之祭品 ×1","rewardJp":"神の贄×1","how":"【女帝】加百列（lv71)+【战车】荒魂=【恶魔】女梦魔，继承广域冰葬4身合体：【恶魔】莉莉姆×【恶魔】毘陀罗×【恶魔】男梦魔×【恶魔】女梦魔","howJp":"別記事で解説","dep":48,"type":"合成","dateNote":""},{"no":52,"title":"创造level63以上的「洛基」吧","titleJp":"レベル63以上のロキを創造せよ。※No.51の依頼達成後に発生","avail":"9/21","due":"-","reward":"将门之刃 ×1","rewardJp":"マサカドゥス×1","how":"取得LV63以上的洛基","howJp":"オセとスサノオを合体する","dep":51,"type":"合成","dateNote":""},{"no":53,"title":"设法取得1个「染血的纽扣」吧","titleJp":"血塗られたボタンを1つ入手せよ。","avail":"1/1","due":"-","reward":"5,000,000 元","rewardJp":"5,000,000円","how":"打倒长时间停留在某一层出现的死神「收割者」取得「染血的纽扣」（除了万能魔法其他魔法一切无效，建议装备属性魔法反射）","howJp":"タルタロスの同じフロアに留まっていると出現する死神（刈り取る者）を倒す","dep":0,"type":"收集","dateNote":""},{"no":54,"title":"设法取得3个「白金奖章」吧","titleJp":"プラチナメダルを3つ入手せよ。※No.47の依頼達成後に発生","avail":"11/6","due":"-","reward":"暴走王之证 ×1","rewardJp":"暴走王の証×1","how":"打倒第六区域「阿达玛」215-261F出现的「荣光之手」取得3个「暴走王之证」","howJp":"依頼を引き受けた状態で、憂鬱の庭アダマの215〜261Fに出現する栄光の手を倒す","dep":47,"type":"收集","dateNote":""},{"no":55,"title":"打倒最强者吧","titleJp":"最強なる者を倒せ。※深層モナドの解放に発生","avail":"1/1","due":"-","reward":"全能真球","rewardJp":"全能の真球","how":"打倒深层莫纳多10F出现的最强敌人「伊丽莎白」","howJp":"別記事で解説","dep":0,"type":"战斗","dateNote":"深层莫纳多 10F 挑战伊丽莎白，须在 1/31 前"},{"no":56,"title":"想游览桐叶商业街","titleJp":"ポロニアンモールに出かけたい。","avail":"4/30","due":"5/31","reward":"小旗袍 ×1","rewardJp":"小さなチャイナ服×1","how":"白天到桐叶商业街的天鹅绒房间和伊丽莎白对话选择「和伊丽莎白出去」","howJp":"ベルベットルームのメニューから「出かける」を選択する","dep":0,"type":"游览","dateNote":"4/30 起，白天去天鹅绒房间选「出かける」（5/31 前）"},{"no":57,"title":"想游览岩户台","titleJp":"巌戸台に出かけたい。※No.56の依頼達成後に発生","avail":"6/10","due":"7/5","reward":"青色鳞片 ×1","rewardJp":"青く光るウロコ×1","how":"白天到桐叶商店街的天鹅绒房间和伊丽莎白对话选择「和伊丽莎白出去」","howJp":"ベルベットルームのメニューから「出かける」を選択する","dep":56,"type":"游览","dateNote":"6/10 起，白天去天鹅绒房间选「出かける」（7/5 前）"},{"no":58,"title":"想游览长鸣神社","titleJp":"長鳴神社に出かけたい。※No.57の依頼達成後に発生","avail":"8/7","due":"9/3","reward":"古代语之书 ×1","rewardJp":"古代語の本×1","how":"白天到桐叶商店街的天鹅绒房间和伊丽莎白对话选择「和伊丽莎白出去」","howJp":"ベルベットルームのメニューから「出かける」を選択する","dep":57,"type":"游览","dateNote":"7/8 起，白天去天鹅绒房间选「出かける」（9/3 前）"},{"no":59,"title":"想游览月光馆学园","titleJp":"月光館学園に出かけたい。※No.58の依頼達成後に発生","avail":"11/5","due":"11/30","reward":"红围巾 ×1","rewardJp":"赤いマフラー×1","how":"白天到桐叶商店街的天鹅绒房间和伊丽莎白对话选择「和伊丽莎白出去」","howJp":"ベルベットルームのメニューから「出かける」を選択する","dep":58,"type":"游览","dateNote":"9/6 起，白天去天鹅绒房间选「出かける」（11/30 前）"},{"no":60,"title":"想游览您的房间","titleJp":"あなたの部屋に出かけたい。※No.59の依頼達成後に発生","avail":"12/4","due":"-","reward":"七色羽毛 ×1","rewardJp":"七色の羽×1","how":"白天（假日不可）到桐叶商店街的天鹅绒房间和伊丽莎白对话选择「和伊丽莎白出去」","howJp":"ベルベットルームのメニューから「出かける」を選択する","dep":59,"type":"游览","dateNote":"12/4 起，平日白天去天鹅绒房间选「出かける」（假日不可）"},{"no":61,"title":"请送战国时代的头盔过来","titleJp":"戦国時代の兜を持ってきて。","avail":"10/5","due":"-","reward":"过膝女仆装 ×1","rewardJp":"男性主人公ファイナルアーマー×1女性主人公ニーハイメイド服×1","how":"连续8天去学校职员室取得「头盔」","howJp":"依頼を引き受けた状態で、月光館学園の職員室へ8回行く","dep":0,"type":"特殊","dateNote":"10/5 起，上学日去职员室共 8 次"},{"no":62,"title":"想要尝尝关东煮汁","titleJp":"おでんジュースを飲んでみたい。","avail":"11/5","due":"-","reward":"艾吉斯女仆装 ×1","rewardJp":"アイギスメイド服×1","how":"修学旅行时旅馆自动贩卖机里买果汁后回学校1F连廊和女学生对话","howJp":"依頼を引き受けた状態で、修学旅行の旅館で購入できるジュースを持って月光館学園の渡り廊下にいる女子生徒と話す","dep":0,"type":"收集","dateNote":"11/17–20 修学旅行旅馆自动贩卖机买「关东煮汁」，回校后去 1F 连廊找女学生"},{"no":63,"title":"请送虎和狼的饵料过来","titleJp":"虎と狼の食料を持ってきて。","avail":"11/5","due":"11/30","reward":"十字狗套装 ×1","rewardJp":"クロスドッグスーツ×1","how":"11月12日晚和虎狼丸对话得到「高级狗粮」","howJp":"依頼を引き受けた状態で、11月12日にコロマルと話す","dep":0,"type":"特殊","dateNote":"11/12 夜与虎狼丸对话"},{"no":64,"title":"请去打扫洗手间","titleJp":"トイレ掃除をしてきて。※No.38の依頼達成後に発生","avail":"11/5","due":"-","reward":"由加莉女仆装 ×1","rewardJp":"ゆかりメイド服×1","how":"进入人工港湾岛站厕所","howJp":"依頼を引き受けた状態で、ポートアイランド駅のトイレに行く","dep":38,"type":"收集","dateNote":""},{"no":65,"title":"请去给花交水","titleJp":"花に水をあげてきて。※No.59の依頼達成後に発生","avail":"11/5","due":"-","reward":"美鹤女仆装 ×1","rewardJp":"美鶴メイド服×1","how":"调查学校屋顶左侧花坛","howJp":"依頼を引き受けた状態で、月光館学園の屋上にある花壇を調べる","dep":59,"type":"收集","dateNote":""},{"no":66,"title":"请去给猫喂食","titleJp":"ネコに餌をあげてきて。","avail":"7/8","due":"-","reward":"由加莉私服（夏）×1","rewardJp":"ゆかり私服（夏）×1","how":"在药店买「野猫罐头」后到人工港湾岛站站前广场后巷找到「没精神的猫」喂4天","howJp":"青ひげファーマシーで野良ネコ缶を購入し、ポートアイランド駅の駅前広場はずれにいる猫にあげる（1日1個、計4回）","dep":0,"type":"特殊","dateNote":"7/8 起，药店买野猫罐头，站前广场后巷喂 4 天（每天 1 次）"},{"no":67,"title":"请送神羽侠R的手办过来","titleJp":"フェザーマンRの人形を持ってきて。","avail":"11/5","due":"11/30","reward":"人间无骨 ×1","rewardJp":"人間無骨×1","how":"11月21日晚和天田乾对话获得「神羽侠R的手办」","howJp":"依頼を引き受けた状態で、11月21日に天田乾と話す","dep":0,"type":"特殊","dateNote":"11/21 夜与天田乾对话"},{"no":68,"title":"请送「数珠丸恒次」过来","titleJp":"数珠丸恒次を持ってきて。","avail":"4/30","due":"-","reward":"玛哈拉基 ×1","rewardJp":"マハラギ×1","how":"第一区域「特贝尔」4F、11F金色宝箱。武器卡片LV2","howJp":"・世俗の庭テベルのレア宝箱から入手・ランク2のソードカードから入手","dep":0,"type":"收集","dateNote":""},{"no":69,"title":"请送「鬼丸国纲」过来","titleJp":"鬼丸国綱を持ってきて。","avail":"7/8","due":"-","reward":"蛋白石 ×3","rewardJp":"オパール×3","how":"第三区域「亚巴扎」69F、74F、82F金色宝箱。武器卡片LV5","howJp":"・無骨の庭ヤバザ（前半）のレア宝箱から入手・ランク5のソードカードから入手","dep":0,"type":"收集","dateNote":""},{"no":70,"title":"请送「三日月宗近」过来","titleJp":"三日月宗近を持ってきて。","avail":"9/6","due":"-","reward":"孔雀石 ×15","rewardJp":"マラカイト×15","how":"第四区域「崔亚」118F、128F、132F金色宝箱。武器卡片LV7","howJp":"・豪奢の庭ツイア（前半）のレア宝箱から入手・ランク7のソードカードから入手","dep":0,"type":"收集","dateNote":""},{"no":71,"title":"请送「大典太光世」过来","titleJp":"大典太光世を持ってきて。","avail":"10/5","due":"-","reward":"红宝石 ×3","rewardJp":"ルビー×3","how":"第四区域「崔亚」142F、150F、156F金色宝箱。武器卡片LV8","howJp":"・豪奢の庭ツイア（後半）のレア宝箱から入手・ランク8のソードカードから入手","dep":0,"type":"收集","dateNote":""},{"no":72,"title":"请送「妙法村正」过来","titleJp":"妙法村正を持ってきて。※深層モナドの解放に発生","avail":"1/1","due":"-","reward":"苏摩 ×2","rewardJp":"ソーマ×2","how":"深层莫纳多3F、8F金色宝箱","howJp":"深層モナドのレア宝箱から入手","dep":0,"type":"收集","dateNote":""},{"no":73,"title":"请送「松脂粉」过来","titleJp":"マツヤニの粉を持ってきて。","avail":"4/30","due":"5/7","reward":"恐慌之弓 ×1","rewardJp":"パニックボウ×1","how":"5月2日晚上和岳羽对话取得「松脂粉」","howJp":"依頼を引き受けた状態で、5月2日に岳羽ゆかりと話す","dep":0,"type":"收集","dateNote":"5/2 夜与岳羽由加莉对话"},{"no":74,"title":"请送「掌机」过来","titleJp":"携帯ゲーム機を持ってきて。","avail":"5/10","due":"6/6","reward":"双手大剑 ×1","rewardJp":"トゥハンドソード×1","how":"5月14日晚上和夜伊织顺平对话取得「掌机」","howJp":"依頼を引き受けた状態で、5月14日に伊織順平と話す","dep":0,"type":"收集","dateNote":"5/14 夜与伊织顺平对话"},{"no":75,"title":"请送「三角之剑」过来","titleJp":"三角の剣を持ってきて。","avail":"5/10","due":"6/6","reward":"凯夫拉背心 ×1","rewardJp":"ケプラーベスト×1","how":"5月26日晚上和桐条美鹤对话取得「三角之剑」","howJp":"依頼を引き受けた状態で、5月26日に桐条美鶴と話す","dep":0,"type":"收集","dateNote":"5/26 夜与桐条美鹤对话"},{"no":76,"title":"请送并非职业选手用的蛋白粉过来","titleJp":"プロ用でないプロテインを持ってきて。","avail":"6/10","due":"7/5","reward":"大狂欢 ×1","rewardJp":"グランカーニバル×1","how":"6月16日晚上和真田明彦对话取得「业余蛋白粉」","howJp":"依頼を引き受けた状態で、6月16日に真田明彦と話す","dep":0,"type":"收集","dateNote":"6/16 夜与真田明彦对话"},{"no":77,"title":"请送眼镜布过来","titleJp":"眼鏡拭きを持ってきて。","avail":"6/10","due":"7/5","reward":"友情斗篷 ×1","rewardJp":"アミーゴポンチョ×1","how":"6月20日晚上和几月修司对话取得「眼镜布」","howJp":"依頼を引き受けた状態で、6月20日に幾月修司と話す","dep":0,"type":"收集","dateNote":"6/20 夜与几月修司对话"},{"no":78,"title":"请送猩猩木过来","titleJp":"オランウータンの木を持ってきて。","avail":"6/10","due":"7/5","reward":"赛博鞋 ×1","rewardJp":"サイバーシューズ×1","how":"6月27日晚上山岸风花对话取得「猩猩木」","howJp":"依頼を引き受けた状態で、6月27日に山岸風花と話す","dep":0,"type":"收集","dateNote":"6/27 夜与山岸风花对话"},{"no":79,"title":"请送水果刀过来","titleJp":"果物ナイフを持ってきて。","avail":"9/6","due":"10/2","reward":"断头斧 ×1","rewardJp":"ギロチンアクス×1","how":"9月17日晚上荒垣真次郎对话取得「水果刀」","howJp":"依頼を引き受けた状態で、9月17日に荒垣真次郎と話す","dep":0,"type":"收集","dateNote":"9/17 夜与荒垣真次郎对话"},{"no":80,"title":"请送油过来","titleJp":"オイルを持ってきて。","avail":"9/6","due":"10/2","reward":"超磁钢电磁炮 ×1","rewardJp":"超磁鋼レールガン×1","how":"10月1日晚上和艾吉斯对话取得「机油」","howJp":"依頼を引き受けた状態で、10月1日にアイギスと話す","dep":0,"type":"收集","dateNote":"10/1 夜与艾吉斯对话"}]</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('payload').textContent);
+  var KEY = 'p3p-requests-done-v1';
+  var TYPES = ['全部','收集','合成','游览','特殊','战斗'];
+  var state = {month:'all', type:'全部', q:'', jp:false, undo:false, limit:false};
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ done = {}; }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+  function monthOf(r){ return +String(r.avail).split('/')[0]; }
+  function isLimited(r){ return r.due && /^\d+\/\d+$/.test(r.due); }
+
+  // ---- table rows once ----
+  var tbody = document.getElementById('tbody');
+  DATA.forEach(function(r){
+    var tr = document.createElement('tr');
+    tr.dataset.no = String(r.no);
+    tr.dataset.m = String(r.avail).split('/')[0];
+    tr.dataset.type = r.type;
+    tr.dataset.limit = isLimited(r) ? '1' : '';
+    tr.dataset.q = (r.no + ' ' + r.title + ' ' + r.titleJp + ' ' + r.how + ' ' + r.howJp + ' ' + r.reward + ' ' + r.dateNote).toLowerCase();
+    var dn = '';
+    if (r.dateNote){
+      var linked = esc(r.dateNote).replace(/(\d+)\/(\d+)/, function(_, m, d){ return '<a href="p3p-schedule.html#' + m + '-' + d + '">' + m + '/' + d + '</a>'; });
+      dn = '<span class="dn">📜 ' + linked + '</span>';
+    }
+    tr.innerHTML =
+      '<td class="ck"><input type="checkbox" data-no="' + r.no + '"' + (done[r.no] ? ' checked' : '') + ' aria-label="完成"></td>' +
+      '<td class="no">#' + r.no + '</td>' +
+      '<td class="tt"><b class="ttl">' + esc(r.title) + '</b>' +
+        '<span class="jp">' + esc(r.titleJp) + '</span>' +
+        '<span class="badge t-' + r.type + '">' + r.type + '</span>' + dn + '</td>' +
+      '<td class="when">' + esc(r.avail) +
+        (isLimited(r) ? '<span class="due">期限 ' + esc(r.due) + '</span>' : '<span class="due none">无期限</span>') + '</td>' +
+      '<td class="rw">' + esc(r.reward) + '<span class="jp">' + esc(r.rewardJp) + '</span></td>' +
+      '<td class="how">' + esc(r.how) + '<span class="jp">' + esc(r.howJp) + '</span></td>';
+    if (done[r.no]) tr.classList.add('done');
+    tbody.appendChild(tr);
+  });
+
+  // ---- month tabs ----
+  var months = [];
+  DATA.forEach(function(r){ var m = monthOf(r); if (months.indexOf(m) === -1) months.push(m); });
+  months.sort(function(a,b){ return a - b; });
+  var mc = document.getElementById('months');
+  function tab(label, val){
+    var b = document.createElement('button');
+    b.className = 'mtab' + (val === 'all' ? ' on' : '');
+    b.dataset.m = val; b.textContent = label; mc.appendChild(b);
+  }
+  tab('全部', 'all');
+  months.forEach(function(m){ tab(m + '月', String(m)); });
+  mc.addEventListener('click', function(e){
+    var b = e.target.closest('.mtab'); if (!b) return;
+    state.month = b.dataset.m;
+    Array.prototype.forEach.call(mc.children, function(el){ el.classList.toggle('on', el === b); });
+    apply();
+  });
+
+  // ---- type chips ----
+  var cc = document.getElementById('chips');
+  TYPES.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'chip' + (t === '全部' ? ' on' : '');
+    b.dataset.t = t; b.textContent = t; cc.appendChild(b);
+  });
+  cc.addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if (!b) return;
+    state.type = b.dataset.t;
+    Array.prototype.forEach.call(cc.children, function(el){ el.classList.toggle('on', el === b); });
+    apply();
+  });
+
+  // ---- inputs ----
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){ state.q = q.value.trim().toLowerCase(); apply(); });
+  document.getElementById('jpToggle').addEventListener('change', function(e){
+    state.jp = e.target.checked; document.body.classList.toggle('show-jp', state.jp);
+  });
+  document.getElementById('undoOnly').addEventListener('change', function(e){ state.undo = e.target.checked; apply(); });
+  document.getElementById('limitOnly').addEventListener('change', function(e){ state.limit = e.target.checked; apply(); });
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); }
+  });
+
+  // ---- checkboxes ----
+  tbody.addEventListener('change', function(e){
+    var box = e.target.closest('input[type=checkbox]'); if (!box) return;
+    var tr = box.closest('tr');
+    if (box.checked){ done[box.dataset.no] = 1; tr.classList.add('done'); }
+    else { delete done[box.dataset.no]; tr.classList.remove('done'); }
+    save(); updateStats(); apply();
+  });
+
+  // ---- filter ----
+  function apply(){
+    var visible = 0;
+    Array.prototype.forEach.call(tbody.children, function(tr){
+      var ok = true;
+      if (state.month !== 'all' && tr.dataset.m !== state.month) ok = false;
+      if (ok && state.type !== '全部' && tr.dataset.type !== state.type) ok = false;
+      if (ok && state.q && tr.dataset.q.indexOf(state.q) === -1) ok = false;
+      if (ok && state.limit && tr.dataset.limit !== '1') ok = false;
+      if (ok && state.undo && tr.classList.contains('done')) ok = false;
+      tr.hidden = !ok;
+      if (ok) visible++;
+    });
+    document.getElementById('empty').hidden = visible > 0;
+    document.getElementById('tbl').hidden = visible === 0;
+    updateStats(visible);
+  }
+
+  function updateStats(visible){
+    var total = DATA.length;
+    var fin = 0;
+    DATA.forEach(function(r){ if (done[r.no]) fin++; });
+    var lim = DATA.filter(isLimited).length;
+    document.getElementById('bar').style.width = (total ? (fin / total * 100) : 0) + '%';
+    document.getElementById('stats').innerHTML =
+      '完成 <b>' + fin + '</b> / ' + total +
+      ' ・ 限时 <b>' + lim + '</b> 个' +
+      ' ・ 当前显示 <b>' + visible + '</b> 个';
+  }
+
+  // ---- deep link #r56 ----
+  function jump(){
+    var m = location.hash.match(/^#r(\d+)$/);
+    if (!m) return;
+    var el = tbody.querySelector('tr[data-no="' + m[1] + '"]');
+    if (el){ if (el.scrollIntoView) el.scrollIntoView({block:'center'}); el.classList.add('hl'); }
+  }
+
+  apply(); jump();
+})();
+</script>
+</body>
+</html>

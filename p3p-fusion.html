@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3P 人格面具合成反查</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239fe4ff'/%3E%3Cstop offset='.55' stop-color='%234aa8ff'/%3E%3Cstop offset='1' stop-color='%232f6bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='22' font-weight='700' fill='%23041020' text-anchor='middle'%3EP3%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg0:#05070f; --bg1:#0a1120;
+    --panel:#0d1626; --panel2:#111c31;
+    --line:#1b2a45; --line2:#2a4166;
+    --txt:#e7effc; --mut:#93a8c8; --dim:#5f7395;
+    --acc:#5cc8ff; --acc2:#3b82f6;
+    --gold:#f5c76a; --red:#ff7a95; --green:#6fe3b0;
+    --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);
+    color:var(--txt);
+    background:
+      radial-gradient(900px 520px at 12% -6%, rgba(59,130,246,.22), transparent 60%),
+      radial-gradient(760px 420px at 92% 0%, rgba(92,200,255,.13), transparent 62%),
+      linear-gradient(180deg,var(--bg1),var(--bg0) 46%);
+    background-attachment:fixed;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#22344f;border-radius:6px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#2e4767;background-clip:content-box}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:relative;
+    border-bottom:1px solid rgba(42,65,102,.55);
+    background:linear-gradient(180deg,rgba(9,15,29,.92),rgba(9,15,29,.55));
+  }
+  header.top::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(92,200,255,.55),transparent);
+    opacity:.7;
+  }
+  .brandrow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{
+    width:44px;height:44px;display:grid;place-items:center;flex:0 0 auto;
+    border-radius:12px;font:800 13px/1 var(--mono);letter-spacing:.5px;color:#04101f;
+    background:linear-gradient(145deg,#9fe4ff,#4aa8ff 55%,#2f6bff);
+    box-shadow:0 8px 24px rgba(59,130,246,.35), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .kicker{font-size:10px;letter-spacing:5px;color:var(--acc);opacity:.85;margin-bottom:5px}
+  h1{margin:0;font-size:clamp(20px,2.6vw,27px);letter-spacing:2px;font-weight:800;line-height:1.15}
+  .topmeta{font-size:11px;letter-spacing:1.5px;color:var(--dim);text-align:right;padding-bottom:3px}
+  .topmeta b{color:var(--mut);font-weight:600}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{display:flex;gap:8px;padding:16px 20px 0;max-width:1240px;margin:0 auto;flex-wrap:wrap}
+  .tab{
+    font:600 13px/1 var(--sans);letter-spacing:1.5px;color:var(--mut);
+    background:rgba(255,255,255,.025);border:1px solid var(--line);
+    padding:10px 18px;border-radius:11px;cursor:pointer;transition:.16s;
+  }
+  .tab:hover{color:var(--txt);border-color:var(--line2);background:rgba(92,200,255,.06)}
+  .tab.on{
+    color:#04101f;border-color:transparent;
+    background:linear-gradient(180deg,#8fdcff,#4fb4ff 60%,#3b82f6);
+    box-shadow:0 8px 22px rgba(59,130,246,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+
+  /* ---------- rules ---------- */
+  details.rules{margin:14px auto 6px;max-width:1240px;padding:0 20px}
+  details.rules summary{
+    cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:1.5px;color:var(--dim);padding:6px 0;user-select:none;
+  }
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::before{content:"▸";color:var(--acc);transition:.15s}
+  details.rules[open] summary::before{transform:rotate(90deg)}
+  details.rules summary:hover{color:var(--mut)}
+  .rules-body{
+    margin-top:8px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(11,18,33,.72);font-size:12.5px;line-height:1.75;color:var(--mut);
+  }
+  .rules-body b{color:var(--txt)}
+  .rules-body code{font-family:var(--mono);font-size:11.5px;color:var(--acc);background:rgba(92,200,255,.07);padding:1px 5px;border-radius:5px}
+  .rules-body ol{margin:6px 0 10px;padding-left:20px}
+  .rules-body li{margin:2px 0}
+
+  /* ---------- layout ---------- */
+  .view{display:grid;gap:18px;padding-top:14px;padding-bottom:28px}
+  #view-rev{grid-template-columns:360px minmax(0,1fr);align-items:start}
+  .panel{
+    background:linear-gradient(180deg,rgba(17,28,49,.92),rgba(11,18,33,.92));
+    border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 22px 48px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+
+  /* ---------- list ---------- */
+  .list-panel{display:flex;flex-direction:column;height:calc(100vh - 270px);min-height:480px;position:sticky;top:16px;overflow:hidden}
+  .searchbox{position:relative;padding:14px 14px 8px}
+  .searchbox .si{position:absolute;left:26px;top:24px;color:var(--dim);font-size:15px;pointer-events:none}
+  #q{
+    width:100%;padding:11px 14px 11px 36px;border-radius:11px;border:1px solid var(--line2);
+    background:#0a1323;color:var(--txt);font:14px/1.2 var(--sans);outline:none;transition:.15s;
+  }
+  #q::placeholder{color:var(--dim)}
+  #q:focus{border-color:rgba(92,200,255,.6);box-shadow:0 0 0 3px rgba(92,200,255,.12)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;font:500 11.5px/1 var(--sans);letter-spacing:.5px;color:var(--mut);
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:999px;
+    padding:6px 11px;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .chip:hover{color:var(--txt);border-color:var(--line2)}
+  .chip.on{color:#04101f;background:linear-gradient(180deg,#8fdcff,#4fb4ff);border-color:transparent;font-weight:700}
+  .plist{flex:1;min-height:0;overflow-y:auto;padding:0 8px 10px}
+  .group{margin-bottom:4px}
+  .ghead{
+    position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;
+    padding:8px 10px 5px;font:600 10.5px/1 var(--sans);letter-spacing:3px;color:var(--dim);
+    background:linear-gradient(180deg,rgba(13,22,38,.99) 65%,rgba(13,22,38,0));
+  }
+  .ghead .gcount{font:500 10px/1 var(--mono);letter-spacing:0;color:#47608a}
+  .prow{
+    display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;
+    border:0;background:transparent;color:inherit;text-align:left;border-radius:9px;
+    cursor:pointer;font:inherit;transition:background .12s;
+  }
+  .prow:hover{background:rgba(92,200,255,.07)}
+  .prow.sel{background:linear-gradient(90deg,rgba(92,200,255,.17),rgba(92,200,255,.02));box-shadow:inset 2px 0 0 var(--acc)}
+  .prow .pnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .prow .pnm em{font-style:normal;color:var(--dim);font-size:10.5px;margin-left:6px;letter-spacing:.3px}
+  .prow .plv{
+    flex:0 0 auto;font:600 10px/1 var(--mono);color:var(--gold);
+    background:rgba(245,199,106,.07);border:1px solid rgba(245,199,106,.2);
+    padding:4px 6px;border-radius:999px;min-width:26px;text-align:center;
+  }
+  .prow.spdot .pnm::after{content:"◆";color:var(--red);font-size:8px;margin-left:5px;vertical-align:2px}
+  .listfoot{
+    display:flex;justify-content:space-between;gap:10px;padding:9px 16px;
+    border-top:1px solid var(--line);font-size:10.5px;letter-spacing:1px;color:var(--dim);
+  }
+
+  /* ---------- detail ---------- */
+  .detail{padding:24px 26px 30px;min-height:520px}
+  .dhero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .dname{font-size:clamp(23px,2.4vw,30px);font-weight:800;letter-spacing:1px;line-height:1.15}
+  .den{font-size:11px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-top:6px}
+  .dtags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .tag{display:inline-flex;align-items:center;font-size:11px;letter-spacing:.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:rgba(255,255,255,.02)}
+  .tag.acc{color:var(--acc);border-color:rgba(92,200,255,.35);background:rgba(92,200,255,.08)}
+  .tag.sp{color:var(--red);border-color:rgba(255,122,149,.38);background:rgba(255,122,149,.08)}
+  .tag.max{color:var(--gold);border-color:rgba(245,199,106,.35);background:rgba(245,199,106,.07);cursor:help}
+  .dlv{text-align:right;flex:0 0 auto}
+  .dlv span{display:block;font:600 9px/1 var(--mono);letter-spacing:3px;color:var(--dim)}
+  .dlv b{display:block;font:800 36px/1.05 var(--mono);color:var(--acc);text-shadow:0 0 24px rgba(92,200,255,.35)}
+
+  .sec{margin-top:24px}
+  .sec h3{display:flex;align-items:center;gap:10px;margin:0 0 11px;font:600 11.5px/1 var(--sans);letter-spacing:3px;color:var(--mut);text-transform:uppercase}
+  .sec h3 .n{font:600 10px/1 var(--mono);letter-spacing:0;color:var(--dim);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+  .sec h3 .hint{font:400 10.5px/1 var(--sans);letter-spacing:.5px;color:var(--dim);text-transform:none;margin-left:auto}
+
+  .recipes{max-height:520px;overflow:auto;padding-right:6px;margin-right:-6px}
+  .recipe{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;border:1px solid transparent;font-size:13px}
+  .recipe:nth-child(odd){background:rgba(255,255,255,.018)}
+  .recipe:hover{background:rgba(92,200,255,.06);border-color:rgba(92,200,255,.16)}
+  .mat{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+  .mat .m-lv{font:600 10px/1 var(--mono);color:var(--gold)}
+  .mat .m-nm{color:var(--txt)}
+  .mat .m-ar{font-size:10px;color:var(--dim);letter-spacing:.5px}
+  .mat.res .m-nm{color:var(--acc);font-weight:700}
+  .mat.hl .m-nm{color:var(--gold);font-weight:700}
+  .mat.link{cursor:pointer;border-radius:6px}
+  .mat.link:hover .m-nm{text-decoration:underline;text-underline-offset:3px}
+  .op{color:#3f5478;font-size:12px}
+  .calc{margin-left:auto;font:400 10px/1.2 var(--mono);color:var(--dim);white-space:nowrap}
+  .secfoot{display:flex;justify-content:flex-end;margin-top:10px}
+
+  .note{
+    padding:12px 14px;border:1px dashed rgba(92,200,255,.22);border-radius:11px;
+    color:var(--mut);font-size:12.5px;line-height:1.7;background:rgba(92,200,255,.035);
+  }
+  .note b{color:var(--txt)}
+  .note.small{font-size:11.5px;padding:9px 12px}
+
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);margin-bottom:9px}
+  .flow .mat{padding:3px 0}
+  .flow .mat .m-nm{font-size:13px}
+
+  .btn{
+    font:600 12px/1 var(--sans);letter-spacing:1px;color:var(--acc);cursor:pointer;
+    background:rgba(92,200,255,.08);border:1px solid rgba(92,200,255,.3);
+    padding:9px 16px;border-radius:10px;transition:.15s;
+  }
+  .btn:hover{background:rgba(92,200,255,.17)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;color:var(--mut);border-color:var(--line2)}
+  .btn.ghost:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+
+  /* ---------- empty ---------- */
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:470px;gap:8px;padding:20px}
+  .empty .ico{font-size:46px;color:rgba(92,200,255,.35);line-height:1}
+  .empty .et{font-size:16px;font-weight:700;letter-spacing:1px;margin-top:6px}
+  .empty .es{font-size:12.5px;color:var(--mut);max-width:420px;line-height:1.8}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .quick button{
+    font:12px/1 var(--sans);color:var(--mut);background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;transition:.15s;
+  }
+  .quick button:hover{color:var(--acc);border-color:rgba(92,200,255,.4);background:rgba(92,200,255,.07)}
+
+  /* ---------- forward ---------- */
+  .fwd-panel{padding:26px 26px 30px}
+  .fwd-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+  .fld{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .fld span{font-size:10.5px;letter-spacing:3px;color:var(--dim)}
+  select{
+    width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line2);
+    background:#0a1323;color:var(--txt);font:13px/1.2 var(--sans);outline:none;cursor:pointer;
+  }
+  select:focus{border-color:rgba(92,200,255,.6);box-shadow:0 0 0 3px rgba(92,200,255,.12)}
+  .fwd-op{font:300 24px/1 var(--mono);color:var(--dim);padding-bottom:10px;text-align:center}
+  #fwdOut{margin-top:24px}
+  .ruleline{font-size:12.5px;letter-spacing:1px;color:var(--mut);margin-bottom:14px}
+  .ruleline b{color:var(--acc);letter-spacing:2px}
+  .fwdres{display:flex;align-items:center;gap:18px;padding:18px 20px;border:1px solid rgba(92,200,255,.25);border-radius:14px;background:linear-gradient(120deg,rgba(92,200,255,.09),rgba(59,130,246,.03))}
+  .fwdres .rname{font-size:26px;font-weight:800;letter-spacing:1px}
+  .fwdres > div:first-child{min-width:0}
+  .fwdres .ren{font-size:11px;letter-spacing:2px;color:var(--dim);margin-top:4px}
+  .fwdres .rlv{margin-left:auto;text-align:right}
+  .fwdres .rlv b{display:block;font:800 30px/1 var(--mono);color:var(--acc)}
+  .fwdres .rlv span{font:600 9px/1 var(--mono);letter-spacing:2px;color:var(--dim)}
+
+  /* ---------- special ---------- */
+  .sp-panel{padding:22px}
+  .sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .sp-card{
+    padding:15px 16px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,rgba(20,33,56,.75),rgba(12,20,36,.75));
+    cursor:pointer;transition:.15s;text-align:left;color:inherit;font:inherit;
+  }
+  .sp-card:hover{border-color:rgba(92,200,255,.4);transform:translateY(-1px);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+  .sp-head{display:flex;align-items:baseline;gap:9px;margin-bottom:10px}
+  .sp-head .snm{font-size:17px;font-weight:800;letter-spacing:.5px}
+  .sp-head .sen{font-size:10px;letter-spacing:1.5px;color:var(--dim)}
+  .sp-head .slv{margin-left:auto;font:600 11px/1 var(--mono);color:var(--gold)}
+  .sp-mats{display:flex;flex-wrap:wrap;gap:5px}
+  .sp-mats .m{font-size:11px;color:var(--mut);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:7px;padding:4px 7px}
+  .sp-mats .m b{color:var(--txt);font-weight:600}
+  .sp-mats .plus{color:var(--dim);font-size:10px;align-self:center}
+
+  footer{border-top:1px solid var(--line);margin-top:10px;padding:22px 0 34px;color:var(--dim);font-size:11px;line-height:1.9}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer b{color:var(--mut);font-weight:600}
+  .noscript{padding:40px;text-align:center;color:var(--red)}
+
+  @media (max-width:920px){
+    #view-rev{grid-template-columns:1fr}
+    .list-panel{height:420px;position:static;min-height:0}
+    .detail{min-height:380px;padding:20px}
+    .fwd-grid{grid-template-columns:1fr}
+    .fwd-op{display:none}
+    .brandrow{padding:20px 0 14px}
+    .topmeta{display:none}
+  }
+  @media (max-width:640px){
+    .calc{display:none}
+    .recipes{max-height:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap brandrow">
+    <div class="brand">
+      <div class="mark">P3P</div>
+      <div>
+        <div class="kicker">PERSONA 3 PORTABLE</div>
+        <h1>人格面具合成反查</h1>
+      </div>
+    </div>
+    <div class="topmeta">全 <b id="topCount">173</b> 体 · 二身 / 三身 / 特殊合体 · 离线单文件</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-view="rev">反向查询</button>
+  <button class="tab" data-view="fwd">正向查询</button>
+  <button class="tab" data-view="sp">特殊合体</button>
+</nav>
+
+<details class="rules">
+  <summary>合成规则说明</summary>
+  <div class="rules-body">
+    <b>二身合体</b>
+    <ol>
+      <li>两张素材的<b>阿尔卡纳</b>决定结果的阿尔卡纳（22×22 合体表）。</li>
+      <li>结果等级 = <code>⌊(素材A等级 + 素材B等级) / 2⌋ + 1</code>。</li>
+      <li>在结果阿尔卡纳中，取等级 ≥ 该值的<b>最低非特殊面具</b>；如果结果正好是素材之一，则再向下取一位。</li>
+      <li><b>同阿尔卡纳</b>合成（如愚者×愚者）会额外再降一位，用来跳过素材自身。</li>
+    </ol>
+    <b>特殊合体</b>：固定素材组合，不受等级公式影响，优先于二身合体；部分面具需要社群 MAX 或完成依赖后才能解锁。
+    <br><b>三身合体</b>：结果等级 = <code>⌊(L1+L2+L3) / 3⌋ + 5</code>；先由两体决定中间阿尔卡纳，再与第三体决定最终阿尔卡纳。本工具的三身配方为推算结果，可能不完整。
+    <br><br>※ 结果按<b>基础等级</b>计算；实际游戏中受社群等级加成影响，合成出的面具初始等级可能更高，但面具种类不变。
+  </div>
+</details>
+
+<main>
+  <section class="view wrap" id="view-rev">
+    <aside class="panel list-panel">
+      <div class="searchbox">
+        <span class="si">⌕</span>
+        <input id="q" type="search" aria-label="搜索人格面具（中文名、英文名或阿尔卡纳）" placeholder="搜索：中文名 / 英文名 / 阿尔卡纳" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="plist" id="plist"></div>
+      <div class="listfoot"><span id="lcount"></span><span>按等级排序</span></div>
+    </aside>
+    <div class="panel detail" id="detail"></div>
+  </section>
+
+  <section class="view wrap" id="view-fwd" hidden>
+    <div class="panel fwd-panel">
+      <div class="fwd-grid">
+        <label class="fld"><span>素材 A</span><select id="fa"></select></label>
+        <div class="fwd-op">×</div>
+        <label class="fld"><span>素材 B</span><select id="fb"></select></label>
+      </div>
+      <div id="fwdOut"></div>
+    </div>
+  </section>
+
+  <section class="view wrap" id="view-sp" hidden>
+    <div class="panel sp-panel">
+      <div class="sp-grid" id="spGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      数据：P3P 全 <b id="footCount">173</b> 体 · 二身合体 <b id="footA2">0</b> 组合 · 特殊合体 <b id="footSp">0</b> 种<br>
+      中文名采用 P3R 官方中文对照，P3P 部分译名可能略有差异（如 俄耳甫斯 / 俄耳普斯）。
+    </div>
+    <div style="text-align:right">
+      非官方工具 · 离线可用 · 可自由分享<br>
+      抽检数据：kamigame / AppMedia / 游戏内配方
+    </div>
+  </div>
+</footer>
+
+<noscript><div class="noscript">需要启用 JavaScript 才能使用本工具。</div></noscript>
+
+<script id="p3p-data" type="application/json">{"arcanas":["Fool","Magician","Priestess","Empress","Emperor","Hierophant","Lovers","Chariot","Justice","Hermit","Fortune","Strength","Hanged Man","Death","Temperance","Devil","Tower","Star","Moon","Sun","Judgment","Aeon"],"personae":[{"n":"Orpheus","lv":1,"a":"Fool","cn":"俄耳甫斯","sp":1},{"n":"Slime","lv":12,"a":"Fool","cn":"软泥怪"},{"n":"Legion","lv":22,"a":"Fool","cn":"恶灵军团"},{"n":"Black Frost","lv":34,"a":"Fool","cn":"邪恶霜精","sp":1},{"n":"Ose","lv":44,"a":"Fool","cn":"欧赛"},{"n":"Decarabia","lv":50,"a":"Fool","cn":"单卡拉比"},{"n":"Loki","lv":58,"a":"Fool","cn":"洛基"},{"n":"Susano-o","lv":76,"a":"Fool","cn":"须佐之男","sp":1,"mx":1},{"n":"Orpheus Telos","lv":90,"a":"Fool","cn":"俄耳甫斯·改","sp":1},{"n":"Nekomata","lv":5,"a":"Magician","cn":"猫又"},{"n":"Jack Frost","lv":8,"a":"Magician","cn":"杰克霜精"},{"n":"Pyro Jack","lv":14,"a":"Magician","cn":"杰克灯笼"},{"n":"Hua Po","lv":20,"a":"Magician","cn":"花魄","it":1},{"n":"Sati","lv":28,"a":"Magician","cn":"娑提"},{"n":"Orobas","lv":34,"a":"Magician","cn":"欧若博司"},{"n":"Rangda","lv":40,"a":"Magician","cn":"兰达"},{"n":"Surt","lv":52,"a":"Magician","cn":"苏尔特尔","mx":1},{"n":"Apsaras","lv":3,"a":"Priestess","cn":"飞天"},{"n":"Unicorn","lv":11,"a":"Priestess","cn":"独角兽"},{"n":"High Pixie","lv":21,"a":"Priestess","cn":"高等皮克希"},{"n":"Sarasvati","lv":27,"a":"Priestess","cn":"妙音天女"},{"n":"Ganga","lv":35,"a":"Priestess","cn":"甘伽"},{"n":"Parvati","lv":47,"a":"Priestess","cn":"帕尔瓦蒂"},{"n":"Kikuri-hime","lv":53,"a":"Priestess","cn":"菊理媛"},{"n":"Scathach","lv":64,"a":"Priestess","cn":"斯卡哈","mx":1},{"n":"Leanan Sidhe","lv":33,"a":"Empress","cn":"拉南希"},{"n":"Yaksini","lv":50,"a":"Empress","cn":"母夜叉"},{"n":"Laksmi","lv":57,"a":"Empress","cn":"吉祥天女"},{"n":"Hariti","lv":62,"a":"Empress","cn":"诃梨帝母"},{"n":"Gabriel","lv":69,"a":"Empress","cn":"加百列"},{"n":"Mother Harlot","lv":74,"a":"Empress","cn":"巴比伦大淫妇"},{"n":"Skadi","lv":80,"a":"Empress","cn":"斯卡蒂"},{"n":"Alilat","lv":84,"a":"Empress","cn":"阿利拉特","mx":1},{"n":"Forneus","lv":7,"a":"Emperor","cn":"佛钮司"},{"n":"Oberon","lv":15,"a":"Emperor","cn":"奥伯隆"},{"n":"Take-mikazuchi","lv":24,"a":"Emperor","cn":"建御雷"},{"n":"King Frost","lv":30,"a":"Emperor","cn":"霜精之王","it":1},{"n":"Raja Naga","lv":36,"a":"Emperor","cn":"那伽之王"},{"n":"Kingu","lv":46,"a":"Emperor","cn":"金固"},{"n":"Barong","lv":52,"a":"Emperor","cn":"巴隆"},{"n":"Odin","lv":57,"a":"Emperor","cn":"奥丁","mx":1},{"n":"Omoikane","lv":7,"a":"Hierophant","cn":"思兼神"},{"n":"Berith","lv":13,"a":"Hierophant","cn":"比利士"},{"n":"Shiisaa","lv":26,"a":"Hierophant","cn":"狮爷"},{"n":"Flauros","lv":33,"a":"Hierophant","cn":"佛劳洛斯"},{"n":"Thoth","lv":41,"a":"Hierophant","cn":"托特","it":1},{"n":"Hokuto Seikun","lv":47,"a":"Hierophant","cn":"北斗星君"},{"n":"Daisoujou","lv":53,"a":"Hierophant","cn":"大僧正","sp":1},{"n":"Kohryu","lv":66,"a":"Hierophant","cn":"黄龙","sp":1,"mx":1},{"n":"Pixie","lv":2,"a":"Lovers","cn":"皮克希"},{"n":"Alp","lv":6,"a":"Lovers","cn":"阿尔普"},{"n":"Tam Lin","lv":13,"a":"Lovers","cn":"塔姆林"},{"n":"Narcissus","lv":20,"a":"Lovers","cn":"那耳喀索斯"},{"n":"Queen Mab","lv":27,"a":"Lovers","cn":"麦布女王"},{"n":"Saki Mitama","lv":39,"a":"Lovers","cn":"幸魂"},{"n":"Titania","lv":48,"a":"Lovers","cn":"缇坦妮雅"},{"n":"Raphael","lv":61,"a":"Lovers","cn":"拉斐尔"},{"n":"Cybele","lv":68,"a":"Lovers","cn":"库柏勒","mx":1},{"n":"Ara Mitama","lv":6,"a":"Chariot","cn":"荒魂"},{"n":"Chimera","lv":9,"a":"Chariot","cn":"奇美拉"},{"n":"Zouchouten","lv":14,"a":"Chariot","cn":"增长天王"},{"n":"Ares","lv":19,"a":"Chariot","cn":"阿瑞斯"},{"n":"Oumitsunu","lv":30,"a":"Chariot"},{"n":"Nata Taishi","lv":37,"a":"Chariot","cn":"哪吒太子","it":1},{"n":"Koumokuten","lv":43,"a":"Chariot","cn":"广目天王"},{"n":"Thor","lv":53,"a":"Chariot","cn":"托尔","mx":1},{"n":"Angel","lv":4,"a":"Justice","cn":"天使"},{"n":"Archangel","lv":10,"a":"Justice","cn":"大天使"},{"n":"Principality","lv":16,"a":"Justice","cn":"权天使"},{"n":"Power","lv":25,"a":"Justice","cn":"能天使"},{"n":"Virtue","lv":32,"a":"Justice","cn":"力天使"},{"n":"Dominion","lv":42,"a":"Justice","cn":"主天使"},{"n":"Throne","lv":51,"a":"Justice","cn":"座天使"},{"n":"Melchizedek","lv":59,"a":"Justice","cn":"麦基洗德","mx":1},{"n":"Yomotsu Shikome","lv":9,"a":"Hermit","cn":"黄泉丑女"},{"n":"Naga","lv":17,"a":"Hermit","cn":"那伽"},{"n":"Lamia","lv":25,"a":"Hermit","cn":"拉弥亚"},{"n":"Mothman","lv":32,"a":"Hermit","cn":"天蛾人"},{"n":"Taraka","lv":38,"a":"Hermit","cn":"多罗迦"},{"n":"Kurama Tengu","lv":44,"a":"Hermit","cn":"鞍马天狗"},{"n":"Nebiros","lv":50,"a":"Hermit","cn":"奈比洛斯","it":1},{"n":"Kumbhanda","lv":56,"a":"Hermit","cn":"鸠盘荼"},{"n":"Arahabaki","lv":60,"a":"Hermit","cn":"荒霸吐","sp":1,"mx":1},{"n":"Fortuna","lv":17,"a":"Fortune","cn":"福尔图娜"},{"n":"Empusa","lv":23,"a":"Fortune","cn":"恩普萨","it":1},{"n":"Kusi Mitama","lv":29,"a":"Fortune","cn":"奇魂"},{"n":"Clotho","lv":38,"a":"Fortune","cn":"克洛托"},{"n":"Lachesis","lv":45,"a":"Fortune","cn":"拉刻西斯"},{"n":"Atropos","lv":54,"a":"Fortune","cn":"阿特洛波斯"},{"n":"Norn","lv":62,"a":"Fortune","cn":"诺伦","sp":1,"mx":1},{"n":"Valkyrie","lv":11,"a":"Strength","cn":"女武神"},{"n":"Rakshasa","lv":16,"a":"Strength","cn":"罗刹"},{"n":"Titan","lv":23,"a":"Strength","cn":"提坦"},{"n":"Jikokuten","lv":29,"a":"Strength","cn":"持国天王"},{"n":"Hanuman","lv":37,"a":"Strength","cn":"哈奴曼"},{"n":"Narasimha","lv":46,"a":"Strength","cn":"那罗辛哈"},{"n":"Kali","lv":55,"a":"Strength","cn":"迦梨"},{"n":"Siegfried","lv":59,"a":"Strength","cn":"齐格飞","mx":1},{"n":"Inugami","lv":10,"a":"Hanged Man","cn":"犬神"},{"n":"Take-minakata","lv":21,"a":"Hanged Man","cn":"建御名方"},{"n":"Orthrus","lv":28,"a":"Hanged Man","cn":"欧特鲁斯"},{"n":"Vasuki","lv":38,"a":"Hanged Man","cn":"婆苏吉"},{"n":"Ubelluris","lv":48,"a":"Hanged Man","cn":"乌贝鲁里"},{"n":"Hecatoncheires","lv":54,"a":"Hanged Man","cn":"百臂巨人"},{"n":"Hell Biker","lv":60,"a":"Hanged Man","cn":"地狱天使","it":1},{"n":"Attis","lv":67,"a":"Hanged Man","cn":"阿提斯","sp":1,"mx":1},{"n":"Ghoul","lv":18,"a":"Death","cn":"食尸鬼"},{"n":"Pale Rider","lv":24,"a":"Death","cn":"苍白骑士","it":1},{"n":"Loa","lv":31,"a":"Death","cn":"洛阿"},{"n":"Samael","lv":37,"a":"Death","cn":"萨麦尔"},{"n":"Mot","lv":45,"a":"Death","cn":"莫特"},{"n":"Alice","lv":56,"a":"Death","cn":"爱丽丝","sp":1},{"n":"Thanatos","lv":64,"a":"Death","cn":"塔纳托斯","sp":1,"mx":1},{"n":"Nigi Mitama","lv":12,"a":"Temperance","cn":"和魂"},{"n":"Mithra","lv":22,"a":"Temperance","cn":"密特拉"},{"n":"Genbu","lv":29,"a":"Temperance","cn":"玄武"},{"n":"Seiryuu","lv":36,"a":"Temperance","cn":"青龙"},{"n":"Okuninushi","lv":44,"a":"Temperance","cn":"大国主"},{"n":"Suzaku","lv":51,"a":"Temperance","cn":"朱雀"},{"n":"Byakko","lv":57,"a":"Temperance","cn":"白虎"},{"n":"Yurlungur","lv":64,"a":"Temperance","cn":"虹蛇","mx":1},{"n":"Lilim","lv":8,"a":"Devil","cn":"莉莉姆"},{"n":"Mokoi","lv":18,"a":"Devil","cn":"莫考伊"},{"n":"Vetala","lv":24,"a":"Devil","cn":"毗陀罗"},{"n":"Incubus","lv":34,"a":"Devil","cn":"男梦魔"},{"n":"Succubus","lv":43,"a":"Devil","cn":"女梦魔"},{"n":"Pazuzu","lv":52,"a":"Devil","cn":"帕祖祖"},{"n":"Lilith","lv":61,"a":"Devil","cn":"莉莉丝","sp":1,"it":1},{"n":"Abaddon","lv":68,"a":"Devil","cn":"亚巴顿"},{"n":"Beelzebub","lv":81,"a":"Devil","cn":"别西卜","sp":1,"mx":1},{"n":"Eligor","lv":31,"a":"Tower","cn":"埃力格"},{"n":"Cu Chulainn","lv":40,"a":"Tower","cn":"库夫林"},{"n":"Bishamonten","lv":60,"a":"Tower","cn":"毘沙门天"},{"n":"Seiten Taisei","lv":67,"a":"Tower","cn":"齐天大圣D"},{"n":"Masakado","lv":73,"a":"Tower","cn":"将门","sp":1,"it":1},{"n":"Mara","lv":77,"a":"Tower","cn":"魔罗","sp":1},{"n":"Shiva","lv":82,"a":"Tower","cn":"湿婆","sp":1},{"n":"Chi You","lv":86,"a":"Tower","cn":"蚩尤","mx":1},{"n":"Neko Shogun","lv":19,"a":"Star","cn":"猫将军"},{"n":"Setanta","lv":28,"a":"Star","cn":"瑟坦特"},{"n":"Nandi","lv":39,"a":"Star","cn":"南迪"},{"n":"Kaiwan","lv":49,"a":"Star","cn":"迦温"},{"n":"Ganesha","lv":58,"a":"Star","cn":"葛内舍"},{"n":"Garuda","lv":65,"a":"Star","cn":"迦楼罗"},{"n":"Kartikeya","lv":70,"a":"Star","cn":"卡尔凯蒂耶","it":1},{"n":"Saturnus","lv":78,"a":"Star","cn":"萨图尔努斯"},{"n":"Helel","lv":88,"a":"Star","cn":"路西菲尔","mx":1},{"n":"Gurr","lv":15,"a":"Moon","cn":"格鲁鲁"},{"n":"Yamatano-orochi","lv":26,"a":"Moon","cn":"八岐大蛇"},{"n":"Girimehkala","lv":42,"a":"Moon","cn":"基力梅卡拉","sp":1},{"n":"Dionysus","lv":48,"a":"Moon","cn":"狄俄尼索斯"},{"n":"Chernobog","lv":58,"a":"Moon","cn":"切尔诺伯格"},{"n":"Seth","lv":66,"a":"Moon","cn":"赛特"},{"n":"Baal Zebul","lv":71,"a":"Moon","cn":"巴力西卜"},{"n":"Sandalphon","lv":74,"a":"Moon","cn":"圣德芬","sp":1,"mx":1},{"n":"Yatagarasu","lv":30,"a":"Sun","cn":"八咫乌"},{"n":"Quetzalcoatl","lv":43,"a":"Sun","cn":"羽蛇神"},{"n":"Jatayu","lv":55,"a":"Sun","cn":"佳塔由"},{"n":"Horus","lv":63,"a":"Sun","cn":"荷鲁斯"},{"n":"Suparna","lv":70,"a":"Sun","cn":"苏波那"},{"n":"Vishnu","lv":78,"a":"Sun","cn":"毗湿奴"},{"n":"Asura","lv":85,"a":"Sun","cn":"阿修罗王","sp":1,"mx":1},{"n":"Anubis","lv":59,"a":"Judgment","cn":"阿努比斯"},{"n":"Trumpeter","lv":65,"a":"Judgment","cn":"吹号者"},{"n":"Michael","lv":72,"a":"Judgment","cn":"米迦勒"},{"n":"Satan","lv":79,"a":"Judgment","cn":"撒旦"},{"n":"Lucifer","lv":89,"a":"Judgment","cn":"路西法","sp":1},{"n":"Messiah","lv":90,"a":"Judgment","cn":"弥赛亚","sp":1,"mx":1},{"n":"Uriel","lv":63,"a":"Aeon","cn":"乌列尔"},{"n":"Nidhoggr","lv":69,"a":"Aeon","cn":"尼德霍格"},{"n":"Ananta","lv":75,"a":"Aeon","cn":"阿难陀"},{"n":"Atavaka","lv":80,"a":"Aeon","cn":"大元帅明王"},{"n":"Metatron","lv":87,"a":"Aeon","cn":"梅塔特隆","sp":1,"mx":1}],"a2":[{"s":["Fool","Fool"],"r":"Fool"},{"s":["Fool","Magician"],"r":"Hierophant"},{"s":["Fool","Priestess"],"r":"Justice"},{"s":["Fool","Empress"],"r":"Fortune"},{"s":["Fool","Emperor"],"r":"Chariot"},{"s":["Fool","Hierophant"],"r":"Hermit"},{"s":["Fool","Lovers"],"r":"Priestess"},{"s":["Fool","Chariot"],"r":"Emperor"},{"s":["Fool","Justice"],"r":"Lovers"},{"s":["Fool","Hermit"],"r":"Priestess"},{"s":["Fool","Fortune"],"r":"Justice"},{"s":["Fool","Strength"],"r":"Hanged Man"},{"s":["Fool","Hanged Man"],"r":"Magician"},{"s":["Fool","Death"],"r":"Strength"},{"s":["Fool","Temperance"],"r":"Hierophant"},{"s":["Fool","Devil"],"r":"Hermit"},{"s":["Fool","Tower"],"r":"Moon"},{"s":["Fool","Star"],"r":"Aeon"},{"s":["Fool","Moon"],"r":"Fortune"},{"s":["Fool","Sun"],"r":"Empress"},{"s":["Fool","Judgment"],"r":"Star"},{"s":["Fool","Aeon"],"r":"Death"},{"s":["Magician","Magician"],"r":"Magician"},{"s":["Magician","Priestess"],"r":"Lovers"},{"s":["Magician","Empress"],"r":"Hanged Man"},{"s":["Magician","Emperor"],"r":"Temperance"},{"s":["Magician","Hierophant"],"r":"Hermit"},{"s":["Magician","Lovers"],"r":"Emperor"},{"s":["Magician","Chariot"],"r":"Devil"},{"s":["Magician","Justice"],"r":"Hierophant"},{"s":["Magician","Hermit"],"r":"Chariot"},{"s":["Magician","Fortune"],"r":"Emperor"},{"s":["Magician","Hanged Man"],"r":"Devil"},{"s":["Magician","Temperance"],"r":"Death"},{"s":["Magician","Devil"],"r":"Temperance"},{"s":["Magician","Tower"],"r":"Empress"},{"s":["Magician","Star"],"r":"Empress"},{"s":["Magician","Moon"],"r":"Priestess"},{"s":["Magician","Sun"],"r":"Lovers"},{"s":["Priestess","Priestess"],"r":"Priestess"},{"s":["Priestess","Empress"],"r":"Lovers"},{"s":["Priestess","Emperor"],"r":"Justice"},{"s":["Priestess","Hierophant"],"r":"Chariot"},{"s":["Priestess","Lovers"],"r":"Magician"},{"s":["Priestess","Chariot"],"r":"Magician"},{"s":["Priestess","Justice"],"r":"Lovers"},{"s":["Priestess","Hermit"],"r":"Strength"},{"s":["Priestess","Fortune"],"r":"Magician"},{"s":["Priestess","Strength"],"r":"Hermit"},{"s":["Priestess","Hanged Man"],"r":"Strength"},{"s":["Priestess","Death"],"r":"Emperor"},{"s":["Priestess","Temperance"],"r":"Empress"},{"s":["Priestess","Star"],"r":"Justice"},{"s":["Priestess","Moon"],"r":"Star"},{"s":["Priestess","Sun"],"r":"Star"},{"s":["Priestess","Judgment"],"r":"Empress"},{"s":["Priestess","Aeon"],"r":"Empress"},{"s":["Empress","Empress"],"r":"Empress"},{"s":["Empress","Emperor"],"r":"Lovers"},{"s":["Empress","Hierophant"],"r":"Priestess"},{"s":["Empress","Lovers"],"r":"Fortune"},{"s":["Empress","Chariot"],"r":"Devil"},{"s":["Empress","Justice"],"r":"Emperor"},{"s":["Empress","Hermit"],"r":"Lovers"},{"s":["Empress","Fortune"],"r":"Strength"},{"s":["Empress","Strength"],"r":"Chariot"},{"s":["Empress","Hanged Man"],"r":"Chariot"},{"s":["Empress","Death"],"r":"Devil"},{"s":["Empress","Temperance"],"r":"Lovers"},{"s":["Empress","Devil"],"r":"Lovers"},{"s":["Empress","Tower"],"r":"Chariot"},{"s":["Empress","Star"],"r":"Temperance"},{"s":["Empress","Moon"],"r":"Lovers"},{"s":["Empress","Sun"],"r":"Lovers"},{"s":["Empress","Aeon"],"r":"Moon"},{"s":["Emperor","Emperor"],"r":"Emperor"},{"s":["Emperor","Hierophant"],"r":"Chariot"},{"s":["Emperor","Lovers"],"r":"Chariot"},{"s":["Emperor","Chariot"],"r":"Hermit"},{"s":["Emperor","Justice"],"r":"Devil"},{"s":["Emperor","Hermit"],"r":"Strength"},{"s":["Emperor","Strength"],"r":"Hanged Man"},{"s":["Emperor","Hanged Man"],"r":"Hermit"},{"s":["Emperor","Death"],"r":"Moon"},{"s":["Emperor","Temperance"],"r":"Hanged Man"},{"s":["Emperor","Star"],"r":"Justice"},{"s":["Emperor","Sun"],"r":"Empress"},{"s":["Emperor","Judgment"],"r":"Hierophant"},{"s":["Hierophant","Hierophant"],"r":"Hierophant"},{"s":["Hierophant","Lovers"],"r":"Magician"},{"s":["Hierophant","Chariot"],"r":"Justice"},{"s":["Hierophant","Justice"],"r":"Chariot"},{"s":["Hierophant","Hermit"],"r":"Chariot"},{"s":["Hierophant","Fortune"],"r":"Emperor"},{"s":["Hierophant","Strength"],"r":"Priestess"},{"s":["Hierophant","Hanged Man"],"r":"Lovers"},{"s":["Hierophant","Death"],"r":"Empress"},{"s":["Hierophant","Temperance"],"r":"Strength"},{"s":["Hierophant","Tower"],"r":"Temperance"},{"s":["Hierophant","Star"],"r":"Priestess"},{"s":["Hierophant","Moon"],"r":"Temperance"},{"s":["Hierophant","Sun"],"r":"Temperance"},{"s":["Hierophant","Judgment"],"r":"Lovers"},{"s":["Lovers","Lovers"],"r":"Lovers"},{"s":["Lovers","Chariot"],"r":"Emperor"},{"s":["Lovers","Justice"],"r":"Chariot"},{"s":["Lovers","Hermit"],"r":"Justice"},{"s":["Lovers","Fortune"],"r":"Magician"},{"s":["Lovers","Strength"],"r":"Hierophant"},{"s":["Lovers","Hanged Man"],"r":"Hermit"},{"s":["Lovers","Death"],"r":"Devil"},{"s":["Lovers","Temperance"],"r":"Priestess"},{"s":["Lovers","Devil"],"r":"Strength"},{"s":["Lovers","Tower"],"r":"Star"},{"s":["Lovers","Star"],"r":"Hierophant"},{"s":["Lovers","Moon"],"r":"Empress"},{"s":["Lovers","Sun"],"r":"Hierophant"},{"s":["Lovers","Aeon"],"r":"Hanged Man"},{"s":["Chariot","Chariot"],"r":"Chariot"},{"s":["Chariot","Justice"],"r":"Magician"},{"s":["Chariot","Hermit"],"r":"Temperance"},{"s":["Chariot","Fortune"],"r":"Strength"},{"s":["Chariot","Strength"],"r":"Justice"},{"s":["Chariot","Hanged Man"],"r":"Fortune"},{"s":["Chariot","Temperance"],"r":"Death"},{"s":["Chariot","Devil"],"r":"Hanged Man"},{"s":["Chariot","Tower"],"r":"Moon"},{"s":["Chariot","Moon"],"r":"Fortune"},{"s":["Chariot","Aeon"],"r":"Death"},{"s":["Justice","Justice"],"r":"Justice"},{"s":["Justice","Hermit"],"r":"Priestess"},{"s":["Justice","Fortune"],"r":"Chariot"},{"s":["Justice","Strength"],"r":"Temperance"},{"s":["Justice","Hanged Man"],"r":"Priestess"},{"s":["Justice","Death"],"r":"Moon"},{"s":["Justice","Temperance"],"r":"Moon"},{"s":["Justice","Tower"],"r":"Star"},{"s":["Justice","Star"],"r":"Emperor"},{"s":["Justice","Sun"],"r":"Emperor"},{"s":["Justice","Judgment"],"r":"Aeon"},{"s":["Hermit","Hermit"],"r":"Hermit"},{"s":["Hermit","Fortune"],"r":"Emperor"},{"s":["Hermit","Strength"],"r":"Fortune"},{"s":["Hermit","Hanged Man"],"r":"Fortune"},{"s":["Hermit","Temperance"],"r":"Hanged Man"},{"s":["Hermit","Devil"],"r":"Death"},{"s":["Hermit","Star"],"r":"Chariot"},{"s":["Hermit","Moon"],"r":"Magician"},{"s":["Hermit","Aeon"],"r":"Star"},{"s":["Fortune","Fortune"],"r":"Fortune"},{"s":["Fortune","Hanged Man"],"r":"Strength"},{"s":["Fortune","Temperance"],"r":"Lovers"},{"s":["Fortune","Devil"],"r":"Moon"},{"s":["Fortune","Tower"],"r":"Moon"},{"s":["Fortune","Star"],"r":"Moon"},{"s":["Fortune","Moon"],"r":"Chariot"},{"s":["Fortune","Sun"],"r":"Temperance"},{"s":["Fortune","Aeon"],"r":"Devil"},{"s":["Strength","Strength"],"r":"Strength"},{"s":["Strength","Hanged Man"],"r":"Hermit"},{"s":["Strength","Death"],"r":"Hanged Man"},{"s":["Strength","Temperance"],"r":"Moon"},{"s":["Strength","Devil"],"r":"Fortune"},{"s":["Strength","Tower"],"r":"Devil"},{"s":["Strength","Star"],"r":"Priestess"},{"s":["Strength","Moon"],"r":"Hanged Man"},{"s":["Strength","Sun"],"r":"Priestess"},{"s":["Strength","Judgment"],"r":"Hanged Man"},{"s":["Hanged Man","Hanged Man"],"r":"Hanged Man"},{"s":["Hanged Man","Death"],"r":"Devil"},{"s":["Hanged Man","Temperance"],"r":"Hierophant"},{"s":["Hanged Man","Devil"],"r":"Moon"},{"s":["Hanged Man","Tower"],"r":"Death"},{"s":["Hanged Man","Star"],"r":"Strength"},{"s":["Hanged Man","Moon"],"r":"Empress"},{"s":["Hanged Man","Aeon"],"r":"Temperance"},{"s":["Death","Death"],"r":"Death"},{"s":["Death","Moon"],"r":"Star"},{"s":["Temperance","Temperance"],"r":"Temperance"},{"s":["Temperance","Devil"],"r":"Death"},{"s":["Temperance","Tower"],"r":"Devil"},{"s":["Temperance","Star"],"r":"Moon"},{"s":["Temperance","Moon"],"r":"Empress"},{"s":["Temperance","Sun"],"r":"Star"},{"s":["Temperance","Judgment"],"r":"Moon"},{"s":["Temperance","Aeon"],"r":"Star"},{"s":["Devil","Devil"],"r":"Devil"},{"s":["Devil","Aeon"],"r":"Lovers"},{"s":["Tower","Tower"],"r":"Tower"},{"s":["Tower","Moon"],"r":"Fortune"},{"s":["Tower","Judgment"],"r":"Aeon"},{"s":["Tower","Aeon"],"r":"Moon"},{"s":["Star","Star"],"r":"Star"},{"s":["Star","Moon"],"r":"Death"},{"s":["Star","Sun"],"r":"Justice"},{"s":["Star","Judgment"],"r":"Temperance"},{"s":["Star","Aeon"],"r":"Devil"},{"s":["Moon","Moon"],"r":"Moon"},{"s":["Moon","Sun"],"r":"Temperance"},{"s":["Sun","Sun"],"r":"Sun"},{"s":["Sun","Judgment"],"r":"Star"},{"s":["Sun","Aeon"],"r":"Empress"},{"s":["Judgment","Judgment"],"r":"Judgment"},{"s":["Judgment","Aeon"],"r":"Star"},{"s":["Aeon","Aeon"],"r":"Aeon"}],"a3":[{"s":["Fool","Fool"],"r":"Fool"},{"s":["Fool","Magician"],"r":"Emperor"},{"s":["Fool","Priestess"],"r":"Magician"},{"s":["Fool","Empress"],"r":"Fortune"},{"s":["Fool","Emperor"],"r":"Lovers"},{"s":["Fool","Hierophant"],"r":"Hermit"},{"s":["Fool","Lovers"],"r":"Temperance"},{"s":["Fool","Chariot"],"r":"Devil"},{"s":["Fool","Justice"],"r":"Chariot"},{"s":["Fool","Hermit"],"r":"Priestess"},{"s":["Fool","Fortune"],"r":"Justice"},{"s":["Fool","Strength"],"r":"Hanged Man"},{"s":["Fool","Hanged Man"],"r":"Magician"},{"s":["Fool","Death"],"r":"Strength"},{"s":["Fool","Temperance"],"r":"Hierophant"},{"s":["Fool","Devil"],"r":"Justice"},{"s":["Fool","Tower"],"r":"Moon"},{"s":["Fool","Star"],"r":"Aeon"},{"s":["Fool","Moon"],"r":"Fortune"},{"s":["Fool","Sun"],"r":"Empress"},{"s":["Fool","Judgment"],"r":"Star"},{"s":["Fool","Aeon"],"r":"Death"},{"s":["Magician","Magician"],"r":"Magician"},{"s":["Magician","Priestess"],"r":"Devil"},{"s":["Magician","Empress"],"r":"Hanged Man"},{"s":["Magician","Emperor"],"r":"Lovers"},{"s":["Magician","Hierophant"],"r":"Hermit"},{"s":["Magician","Lovers"],"r":"Devil"},{"s":["Magician","Chariot"],"r":"Moon"},{"s":["Magician","Justice"],"r":"Fool"},{"s":["Magician","Hermit"],"r":"Hanged Man"},{"s":["Magician","Fortune"],"r":"Emperor"},{"s":["Magician","Strength"],"r":"Star"},{"s":["Magician","Hanged Man"],"r":"Devil"},{"s":["Magician","Death"],"r":"Tower"},{"s":["Magician","Temperance"],"r":"Death"},{"s":["Magician","Devil"],"r":"Temperance"},{"s":["Magician","Tower"],"r":"Empress"},{"s":["Magician","Star"],"r":"Empress"},{"s":["Magician","Moon"],"r":"Fortune"},{"s":["Magician","Sun"],"r":"Lovers"},{"s":["Magician","Judgment"],"r":"Tower"},{"s":["Magician","Aeon"],"r":"Sun"},{"s":["Priestess","Priestess"],"r":"Priestess"},{"s":["Priestess","Empress"],"r":"Lovers"},{"s":["Priestess","Emperor"],"r":"Hierophant"},{"s":["Priestess","Hierophant"],"r":"Chariot"},{"s":["Priestess","Lovers"],"r":"Hermit"},{"s":["Priestess","Chariot"],"r":"Emperor"},{"s":["Priestess","Justice"],"r":"Hierophant"},{"s":["Priestess","Hermit"],"r":"Fool"},{"s":["Priestess","Fortune"],"r":"Magician"},{"s":["Priestess","Strength"],"r":"Chariot"},{"s":["Priestess","Hanged Man"],"r":"Strength"},{"s":["Priestess","Death"],"r":"Emperor"},{"s":["Priestess","Temperance"],"r":"Empress"},{"s":["Priestess","Devil"],"r":"Tower"},{"s":["Priestess","Tower"],"r":"Death"},{"s":["Priestess","Star"],"r":"Justice"},{"s":["Priestess","Moon"],"r":"Star"},{"s":["Priestess","Sun"],"r":"Star"},{"s":["Priestess","Judgment"],"r":"Justice"},{"s":["Priestess","Aeon"],"r":"Empress"},{"s":["Empress","Empress"],"r":"Empress"},{"s":["Empress","Emperor"],"r":"Fool"},{"s":["Empress","Hierophant"],"r":"Priestess"},{"s":["Empress","Lovers"],"r":"Fortune"},{"s":["Empress","Chariot"],"r":"Devil"},{"s":["Empress","Justice"],"r":"Emperor"},{"s":["Empress","Hermit"],"r":"Lovers"},{"s":["Empress","Fortune"],"r":"Strength"},{"s":["Empress","Strength"],"r":"Chariot"},{"s":["Empress","Hanged Man"],"r":"Chariot"},{"s":["Empress","Death"],"r":"Devil"},{"s":["Empress","Temperance"],"r":"Lovers"},{"s":["Empress","Devil"],"r":"Magician"},{"s":["Empress","Tower"],"r":"Chariot"},{"s":["Empress","Star"],"r":"Temperance"},{"s":["Empress","Moon"],"r":"Lovers"},{"s":["Empress","Sun"],"r":"Lovers"},{"s":["Empress","Judgment"],"r":"Devil"},{"s":["Empress","Aeon"],"r":"Moon"},{"s":["Emperor","Emperor"],"r":"Emperor"},{"s":["Emperor","Hierophant"],"r":"Chariot"},{"s":["Emperor","Lovers"],"r":"Strength"},{"s":["Emperor","Chariot"],"r":"Justice"},{"s":["Emperor","Justice"],"r":"Chariot"},{"s":["Emperor","Hermit"],"r":"Lovers"},{"s":["Emperor","Fortune"],"r":"Sun"},{"s":["Emperor","Strength"],"r":"Hanged Man"},{"s":["Emperor","Hanged Man"],"r":"Temperance"},{"s":["Emperor","Death"],"r":"Moon"},{"s":["Emperor","Temperance"],"r":"Hanged Man"},{"s":["Emperor","Devil"],"r":"Tower"},{"s":["Emperor","Tower"],"r":"Death"},{"s":["Emperor","Star"],"r":"Hermit"},{"s":["Emperor","Moon"],"r":"Tower"},{"s":["Emperor","Sun"],"r":"Empress"},{"s":["Emperor","Judgment"],"r":"Hierophant"},{"s":["Emperor","Aeon"],"r":"Sun"},{"s":["Hierophant","Hierophant"],"r":"Hierophant"},{"s":["Hierophant","Lovers"],"r":"Temperance"},{"s":["Hierophant","Chariot"],"r":"Sun"},{"s":["Hierophant","Justice"],"r":"Magician"},{"s":["Hierophant","Hermit"],"r":"Chariot"},{"s":["Hierophant","Fortune"],"r":"Emperor"},{"s":["Hierophant","Strength"],"r":"Emperor"},{"s":["Hierophant","Hanged Man"],"r":"Fortune"},{"s":["Hierophant","Death"],"r":"Empress"},{"s":["Hierophant","Temperance"],"r":"Strength"},{"s":["Hierophant","Devil"],"r":"Fool"},{"s":["Hierophant","Tower"],"r":"Temperance"},{"s":["Hierophant","Star"],"r":"Priestess"},{"s":["Hierophant","Moon"],"r":"Temperance"},{"s":["Hierophant","Sun"],"r":"Temperance"},{"s":["Hierophant","Judgment"],"r":"Lovers"},{"s":["Hierophant","Aeon"],"r":"Tower"},{"s":["Lovers","Lovers"],"r":"Lovers"},{"s":["Lovers","Chariot"],"r":"Strength"},{"s":["Lovers","Justice"],"r":"Hanged Man"},{"s":["Lovers","Hermit"],"r":"Hierophant"},{"s":["Lovers","Fortune"],"r":"Fool"},{"s":["Lovers","Strength"],"r":"Hierophant"},{"s":["Lovers","Hanged Man"],"r":"Hermit"},{"s":["Lovers","Death"],"r":"Devil"},{"s":["Lovers","Temperance"],"r":"Priestess"},{"s":["Lovers","Devil"],"r":"Death"},{"s":["Lovers","Tower"],"r":"Star"},{"s":["Lovers","Star"],"r":"Hierophant"},{"s":["Lovers","Moon"],"r":"Empress"},{"s":["Lovers","Sun"],"r":"Hierophant"},{"s":["Lovers","Judgment"],"r":"Sun"},{"s":["Lovers","Aeon"],"r":"Hanged Man"},{"s":["Chariot","Chariot"],"r":"Chariot"},{"s":["Chariot","Justice"],"r":"Magician"},{"s":["Chariot","Hermit"],"r":"Hanged Man"},{"s":["Chariot","Fortune"],"r":"Hermit"},{"s":["Chariot","Strength"],"r":"Justice"},{"s":["Chariot","Hanged Man"],"r":"Fortune"},{"s":["Chariot","Death"],"r":"Fool"},{"s":["Chariot","Temperance"],"r":"Death"},{"s":["Chariot","Devil"],"r":"Star"},{"s":["Chariot","Tower"],"r":"Moon"},{"s":["Chariot","Star"],"r":"Sun"},{"s":["Chariot","Moon"],"r":"Fortune"},{"s":["Chariot","Sun"],"r":"Justice"},{"s":["Chariot","Judgment"],"r":"Tower"},{"s":["Chariot","Aeon"],"r":"Death"},{"s":["Justice","Justice"],"r":"Justice"},{"s":["Justice","Hermit"],"r":"Strength"},{"s":["Justice","Fortune"],"r":"Chariot"},{"s":["Justice","Strength"],"r":"Temperance"},{"s":["Justice","Hanged Man"],"r":"Priestess"},{"s":["Justice","Death"],"r":"Moon"},{"s":["Justice","Temperance"],"r":"Moon"},{"s":["Justice","Devil"],"r":"Tower"},{"s":["Justice","Tower"],"r":"Sun"},{"s":["Justice","Star"],"r":"Emperor"},{"s":["Justice","Moon"],"r":"Tower"},{"s":["Justice","Sun"],"r":"Emperor"},{"s":["Justice","Judgment"],"r":"Aeon"},{"s":["Justice","Aeon"],"r":"Judgment"},{"s":["Hermit","Hermit"],"r":"Hermit"},{"s":["Hermit","Fortune"],"r":"Emperor"},{"s":["Hermit","Strength"],"r":"Fortune"},{"s":["Hermit","Hanged Man"],"r":"Fortune"},{"s":["Hermit","Death"],"r":"Tower"},{"s":["Hermit","Temperance"],"r":"Hanged Man"},{"s":["Hermit","Devil"],"r":"Death"},{"s":["Hermit","Tower"],"r":"Death"},{"s":["Hermit","Star"],"r":"Chariot"},{"s":["Hermit","Moon"],"r":"Magician"},{"s":["Hermit","Sun"],"r":"Star"},{"s":["Hermit","Judgment"],"r":"Tower"},{"s":["Hermit","Aeon"],"r":"Star"},{"s":["Fortune","Fortune"],"r":"Fortune"},{"s":["Fortune","Strength"],"r":"Sun"},{"s":["Fortune","Hanged Man"],"r":"Strength"},{"s":["Fortune","Death"],"r":"Judgment"},{"s":["Fortune","Temperance"],"r":"Lovers"},{"s":["Fortune","Devil"],"r":"Hermit"},{"s":["Fortune","Tower"],"r":"Aeon"},{"s":["Fortune","Star"],"r":"Moon"},{"s":["Fortune","Moon"],"r":"Chariot"},{"s":["Fortune","Sun"],"r":"Temperance"},{"s":["Fortune","Judgment"],"r":"Star"},{"s":["Fortune","Aeon"],"r":"Devil"},{"s":["Strength","Hermit"],"r":"Emperor"},{"s":["Strength","Strength"],"r":"Strength"},{"s":["Strength","Hanged Man"],"r":"Fortune"},{"s":["Strength","Death"],"r":"Hanged Man"},{"s":["Strength","Temperance"],"r":"Moon"},{"s":["Strength","Devil"],"r":"Empress"},{"s":["Strength","Tower"],"r":"Judgment"},{"s":["Strength","Star"],"r":"Priestess"},{"s":["Strength","Moon"],"r":"Aeon"},{"s":["Strength","Sun"],"r":"Priestess"},{"s":["Strength","Judgment"],"r":"Hanged Man"},{"s":["Strength","Aeon"],"r":"Tower"},{"s":["Hanged Man","Hanged Man"],"r":"Hanged Man"},{"s":["Hanged Man","Death"],"r":"Devil"},{"s":["Hanged Man","Temperance"],"r":"Hierophant"},{"s":["Hanged Man","Devil"],"r":"Death"},{"s":["Hanged Man","Tower"],"r":"Death"},{"s":["Hanged Man","Star"],"r":"Strength"},{"s":["Hanged Man","Moon"],"r":"Empress"},{"s":["Hanged Man","Sun"],"r":"Judgment"},{"s":["Hanged Man","Judgment"],"r":"Aeon"},{"s":["Hanged Man","Aeon"],"r":"Temperance"},{"s":["Death","Chariot"],"r":"Fool"},{"s":["Death","Death"],"r":"Death"},{"s":["Death","Temperance"],"r":"Tower"},{"s":["Death","Devil"],"r":"Judgment"},{"s":["Death","Tower"],"r":"Sun"},{"s":["Death","Star"],"r":"Tower"},{"s":["Death","Moon"],"r":"Star"},{"s":["Death","Sun"],"r":"Moon"},{"s":["Death","Judgment"],"r":"Fool"},{"s":["Death","Aeon"],"r":"Sun"},{"s":["Temperance","Temperance"],"r":"Temperance"},{"s":["Temperance","Devil"],"r":"Moon"},{"s":["Temperance","Tower"],"r":"Devil"},{"s":["Temperance","Star"],"r":"Hermit"},{"s":["Temperance","Moon"],"r":"Empress"},{"s":["Temperance","Sun"],"r":"Judgment"},{"s":["Temperance","Judgment"],"r":"Justice"},{"s":["Temperance","Aeon"],"r":"Star"},{"s":["Devil","Devil"],"r":"Devil"},{"s":["Devil","Tower"],"r":"Judgment"},{"s":["Devil","Star"],"r":"Magician"},{"s":["Devil","Moon"],"r":"Judgment"},{"s":["Devil","Sun"],"r":"Death"},{"s":["Devil","Judgment"],"r":"Moon"},{"s":["Devil","Aeon"],"r":"Lovers"},{"s":["Tower","Tower"],"r":"Tower"},{"s":["Tower","Star"],"r":"Judgment"},{"s":["Tower","Moon"],"r":"Fortune"},{"s":["Tower","Sun"],"r":"Moon"},{"s":["Tower","Judgment"],"r":"Aeon"},{"s":["Tower","Aeon"],"r":"Fool"},{"s":["Star","Star"],"r":"Star"},{"s":["Star","Moon"],"r":"Sun"},{"s":["Star","Sun"],"r":"Aeon"},{"s":["Star","Judgment"],"r":"Temperance"},{"s":["Star","Aeon"],"r":"Devil"},{"s":["Moon","Moon"],"r":"Moon"},{"s":["Moon","Sun"],"r":"Temperance"},{"s":["Moon","Judgment"],"r":"Priestess"},{"s":["Moon","Aeon"],"r":"Judgment"},{"s":["Sun","Sun"],"r":"Sun"},{"s":["Sun","Judgment"],"r":"Star"},{"s":["Sun","Aeon"],"r":"Empress"},{"s":["Judgment","Judgment"],"r":"Judgment"},{"s":["Judgment","Aeon"],"r":"Fool"},{"s":["Aeon","Aeon"],"r":"Aeon"}],"sp":[{"r":"Alice","s":["Pixie","Lilim","Narcissus","Nata Taishi"]},{"r":"Arahabaki","s":["Omoikane","Take-minakata","Okuninushi","Kikuri-hime"]},{"r":"Asura","s":["Yatagarasu","Quetzalcoatl","Jatayu","Horus","Suparna","Vishnu"]},{"r":"Attis","s":["Inugami","Take-minakata","Orthrus","Vasuki","Ubelluris"]},{"r":"Beelzebub","s":["Incubus","Succubus","Pazuzu","Lilith","Abaddon","Baal Zebul"]},{"r":"Black Frost","s":["Jack Frost","Pyro Jack","King Frost","Queen Mab"]},{"r":"Daisoujou","s":["Mithra","Ara Mitama","Nigi Mitama","Kusi Mitama","Saki Mitama"]},{"r":"Girimehkala","s":["Gurr","Vetala","Taraka","Rangda"]},{"r":"Kohryu","s":["Genbu","Seiryuu","Suzaku","Byakko"]},{"r":"Lilith","s":["Lilim","Vetala","Incubus","Succubus"]},{"r":"Lucifer","s":["Samael","Abaddon","Beelzebub","Satan","Helel"]},{"r":"Mara","s":["Incubus","Pazuzu","Mot","Kumbhanda","Attis"]},{"r":"Masakado","s":["Zouchouten","Jikokuten","Koumokuten","Bishamonten"]},{"r":"Messiah","s":["Orpheus","Thanatos"]},{"r":"Metatron","s":["Uriel","Raphael","Gabriel","Michael"]},{"r":"Norn","s":["Clotho","Lachesis","Atropos"]},{"r":"Orpheus","s":["Slime","Legion"]},{"r":"Orpheus Telos","s":["Thanatos","Chi You","Helel","Asura","Messiah","Metatron"]},{"r":"Sandalphon","s":["Gurr","Suzaku","Yatagarasu","Horus","Garuda"]},{"r":"Shiva","s":["Barong","Rangda"]},{"r":"Susano-o","s":["Orpheus","Legion","Black Frost","Ose","Decarabia","Loki"]},{"r":"Thanatos","s":["Ghoul","Pale Rider","Loa","Samael","Mot","Alice"]}]}</script>
+
+<script>
+/* __ENGINE_START__ */
+function makeEngine(DATA){
+  "use strict";
+  var AR = DATA.arcanas.slice();
+  var rank = {};
+  AR.forEach(function(a, i){ rank[a] = i; });
+  var byArc = {}, byName = {};
+  AR.forEach(function(a){ byArc[a] = []; });
+  DATA.personae.forEach(function(p){ byArc[p.a].push(p); byName[p.n] = p; });
+  AR.forEach(function(a){
+    byArc[a].sort(function(x, y){ return x.lv - y.lv; });
+  });
+
+  // Reference: two-persona fusion.
+  function fuse2(arc, p1, p2){
+    var list = byArc[arc];
+    if (!list || !list.length) return null;
+    var level = 1 + Math.floor((p1.lv + p2.lv) / 2);
+    var i = 0;
+    for (; i < list.length; i++){
+      if (list[i].lv >= level){
+        if (list[i].sp) continue;
+        break;
+      }
+    }
+    if (i >= list.length) return null;
+    if (p1.a === p2.a) i--;
+    if (i >= 0 && (list[i] === p1 || list[i] === p2)) i--;
+    if (i < 0 || i >= list.length) return null;
+    return list[i];
+  }
+
+  // All 2-way recipes that produce the given arcana.
+  function recipesForArcana(arc, filter){
+    var out = [];
+    for (var ci = 0; ci < DATA.a2.length; ci++){
+      var c = DATA.a2[ci];
+      if (c.r !== arc) continue;
+      var l1 = byArc[c.s[0]], l2 = byArc[c.s[1]];
+      if (!l1 || !l2) continue;
+      for (var j = 0; j < l1.length; j++){
+        var p1 = l1[j];
+        for (var k = 0; k < l2.length; k++){
+          var p2 = l2[k];
+          if (p1.a === p2.a && k <= j) continue;
+          var r = fuse2(arc, p1, p2);
+          if (!r) continue;
+          if (filter && filter(p1, p2, r)) continue;
+          out.push({ p1: p1, p2: p2, r: r });
+        }
+      }
+    }
+    return out;
+  }
+
+  function reverseTwo(target){
+    if (target.sp) return [];
+    return recipesForArcana(target.a, function(p1, p2, r){
+      return r !== target || p1 === target || p2 === target;
+    });
+  }
+
+  function specialFor(target){
+    var out = [];
+    for (var i = 0; i < DATA.sp.length; i++){
+      if (DATA.sp[i].r === target.n) out.push(DATA.sp[i]);
+    }
+    return out;
+  }
+
+  // Reference: three-persona fusion (experimental).
+  function fuse3(arc, p1, p2, p3){
+    var list = byArc[arc];
+    if (!list || !list.length) return null;
+    var level = 5 + Math.floor((p1.lv + p2.lv + p3.lv) / 3);
+    var i = 0, found = false;
+    for (; i < list.length; i++){
+      if (list[i].lv >= level){
+        if (list[i].sp) continue;
+        found = true;
+        break;
+      }
+    }
+    if (!found) return null;
+    if (p1.a === arc && p2.a === arc && p3.a === arc){
+      while (i < list.length && (list[i].n === p1.n || list[i].n === p2.n || list[i].n === p3.n)) i++;
+      if (i >= list.length) return null;
+    }
+    return list[i] || null;
+  }
+
+  function reverseThree(target){
+    if (target.sp) return [];
+    var out = [], seen = {};
+    for (var ci = 0; ci < DATA.a3.length; ci++){
+      var c = DATA.a3[ci];
+      if (c.r !== target.a) continue;
+      var dirs = (c.s[0] === c.s[1]) ? [[c.s[0], c.s[1]]] : [[c.s[0], c.s[1]], [c.s[1], c.s[0]]];
+      for (var d = 0; d < dirs.length; d++){
+        var step1 = recipesForArcana(dirs[d][0]);
+        var l3 = byArc[dirs[d][1]];
+        for (var si = 0; si < step1.length; si++){
+          var p1 = step1[si].p1, p2 = step1[si].p2;
+          for (var q = 0; q < l3.length; q++){
+            var p3 = l3[q];
+            if (p3 === p1 || p3 === p2) continue;
+            if (p3.lv < p1.lv || p3.lv < p2.lv) continue;
+            if (p3.lv === p1.lv){ if (rank[p3.a] >= rank[p1.a]) continue; }
+            else if (p3.lv === p2.lv){ if (rank[p3.a] >= rank[p2.a]) continue; }
+            var r = fuse3(target.a, p1, p2, p3);
+            if (!r || r !== target) continue;
+            var key = [p1.n, p2.n, p3.n].sort().join("|");
+            if (seen[key]) continue;
+            seen[key] = 1;
+            out.push({ p1: p1, p2: p2, p3: p3 });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  return {
+    AR: AR, rank: rank, byArc: byArc, byName: byName,
+    fuse2: fuse2, recipesForArcana: recipesForArcana, reverseTwo: reverseTwo,
+    specialFor: specialFor, fuse3: fuse3, reverseThree: reverseThree
+  };
+}
+/* __ENGINE_END__ */
+
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("p3p-data").textContent);
+  var E = makeEngine(DATA);
+
+  var ARC_CN = {
+    "Fool":"愚者","Magician":"魔术师","Priestess":"女教皇","Empress":"女皇","Emperor":"皇帝",
+    "Hierophant":"教皇","Lovers":"恋爱","Chariot":"战车","Justice":"正义","Hermit":"隐者",
+    "Fortune":"命运","Strength":"力量","Hanged Man":"倒悬者","Death":"死神","Temperance":"节制",
+    "Devil":"恶魔","Tower":"塔","Star":"星","Moon":"月","Sun":"太阳","Judgment":"审判","Aeon":"永劫"
+  };
+
+  var $ = function(s, root){ return (root || document).querySelector(s); };
+  var $$ = function(s, root){ return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
+  var esc = function(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  };
+  var cn = function(p){ return p.cn || p.n; };
+  var arcCn = function(a){ return ARC_CN[a] || a; };
+  var normQ = function(s){ return String(s).toLowerCase().replace(/[\s\-'’·._]/g, ""); };
+
+  var state = { q: "", arc: "all", sel: null };
+
+  /* ---------- list ---------- */
+  function matches(p, q){
+    if (!q) return true;
+    return normQ(p.n).indexOf(q) >= 0
+      || (p.cn && p.cn.indexOf(q) >= 0)
+      || normQ(arcCn(p.a)).indexOf(q) >= 0;
+  }
+
+  function rowHTML(p){
+    var cls = "prow" + (p.sp ? " spdot" : "") + (state.sel === p.n ? " sel" : "");
+    return '<button class="' + cls + '" data-n="' + esc(p.n) + '" type="button">'
+      + '<span class="pnm">' + esc(cn(p)) + (p.cn && p.cn !== p.n ? '<em>' + esc(p.n) + '</em>' : '') + '</span>'
+      + '<span class="plv">' + p.lv + '</span></button>';
+  }
+
+  function renderList(keepScroll){
+    var el = $("#plist");
+    var st = el ? el.scrollTop : 0;
+    var q = normQ(state.q), html = "", shown = 0;
+    for (var i = 0; i < E.AR.length; i++){
+      var a = E.AR[i];
+      if (state.arc !== "all" && state.arc !== a) continue;
+      var items = E.byArc[a].filter(function(p){ return matches(p, q); });
+      if (!items.length) continue;
+      shown += items.length;
+      html += '<div class="group"><div class="ghead"><span>' + arcCn(a) + '</span><span class="gcount">' + items.length + '</span></div>';
+      for (var j = 0; j < items.length; j++) html += rowHTML(items[j]);
+      html += '</div>';
+    }
+    if (!shown) html = '<div class="note" style="margin:14px">没有匹配的人格面具。</div>';
+    el.innerHTML = html;
+    el.scrollTop = keepScroll ? st : 0;
+    $("#lcount").textContent = shown + " / " + DATA.personae.length + " 体";
+  }
+
+  function renderChips(){
+    var html = '<button class="chip' + (state.arc === "all" ? " on" : "") + '" data-a="all" type="button">全部</button>';
+    for (var i = 0; i < E.AR.length; i++){
+      var a = E.AR[i];
+      html += '<button class="chip' + (state.arc === a ? " on" : "") + '" data-a="' + esc(a) + '" type="button">' + arcCn(a) + '</button>';
+    }
+    $("#chips").innerHTML = html;
+  }
+
+  /* ---------- detail ---------- */
+  function matHTML(p, isRes){
+    return '<span class="mat' + (isRes ? ' res' : '') + '" title="' + esc(arcCn(p.a)) + ' · Lv.' + p.lv + '">'
+      + '<span class="m-lv">Lv.' + p.lv + '</span>'
+      + '<span class="m-nm">' + esc(cn(p)) + '</span>'
+      + '<span class="m-ar">' + arcCn(p.a) + '</span></span>';
+  }
+
+  function recipeHTML(p1, p2, target){
+    var level = 1 + Math.floor((p1.lv + p2.lv) / 2);
+    return '<div class="recipe" title="结果等级 = ⌊(' + p1.lv + '+' + p2.lv + ')/2⌋+1 = ' + level + '，取「' + arcCn(target.a) + '」中等级 ≥' + level + ' 的最低非特殊面具">'
+      + matHTML(p1) + '<span class="op">×</span>' + matHTML(p2)
+      + '<span class="op">→</span>' + matHTML(target, true)
+      + '<span class="calc">⌊(' + p1.lv + '+' + p2.lv + ')/2⌋+1=' + level + '</span></div>';
+  }
+
+  function heroHTML(t){
+    var tags = '<span class="tag acc">' + arcCn(t.a) + '</span>';
+    if (t.sp) tags += '<span class="tag sp">特殊合体</span>';
+    if (t.mx) tags += '<span class="tag max" title="需要对应阿尔卡纳的社群达到 MAX 后才能解锁合成（仅供参考）">MAX</span>';
+    return '<div class="dhero"><div><div class="dname">' + esc(cn(t)) + '</div>'
+      + (t.cn && t.cn !== t.n ? '<div class="den">' + esc(t.n) + '</div>' : '')
+      + '<div class="dtags">' + tags + '</div></div>'
+      + '<div class="dlv"><span>LEVEL</span><b>' + t.lv + '</b></div></div>';
+  }
+
+  function flowHTML(sources, target, highlight, linkTarget){
+    var parts = [];
+    for (var i = 0; i < sources.length; i++){
+      var p = E.byName[sources[i]];
+      var mat = matHTML(p);
+      if (highlight && p.n === highlight) mat = mat.replace('class="mat', 'class="mat hl');
+      parts.push(mat);
+      if (i < sources.length - 1) parts.push('<span class="op">+</span>');
+    }
+    parts.push('<span class="op">→</span>');
+    var res = matHTML(target, true);
+    if (linkTarget){
+      res = res.replace('class="mat res', 'class="mat res link" data-goto="' + esc(target.n) + '" title="查看反查配方"');
+    }
+    parts.push(res);
+    return '<div class="flow">' + parts.join('') + '</div>';
+  }
+
+  function specialSection(t){
+    var combos = E.specialFor(t), html = "";
+    if (!combos.length) return "";
+    for (var i = 0; i < combos.length; i++) html += flowHTML(combos[i].s, t);
+    return '<section class="sec"><h3>特殊合体 <span class="n">' + combos.length + '</span><span class="hint">固定素材 · 优先于二身合体</span></h3>' + html + '</section>';
+  }
+
+  function usedSection(t){
+    var combos = [];
+    for (var i = 0; i < DATA.sp.length; i++){
+      var c = DATA.sp[i];
+      if (c.r !== t.n && c.s.indexOf(t.n) >= 0) combos.push(c);
+    }
+    if (!combos.length) return "";
+    var html = "";
+    for (var j = 0; j < combos.length; j++) html += flowHTML(combos[j].s, E.byName[combos[j].r], t.n, true);
+    return '<section class="sec"><h3>作为特殊合体素材 <span class="n">' + combos.length + '</span><span class="hint">点击结果可跳转</span></h3>' + html + '</section>';
+  }
+
+  function twoSection(t, recs){
+    var body;
+    if (recs.length){
+      body = recs.map(function(r){ return recipeHTML(r.p1, r.p2, t); }).join("");
+    } else {
+      var msg;
+      if (t.lv <= 2){
+        msg = "二身合体的结果等级最低为 <b>2</b>；该面具等级过低，且同阿尔卡纳合成还会降位，因此没有常规二身配方。它通常通过特殊合体、剧情或初始获得。";
+      } else {
+        msg = "没有找到二身合体配方。可以试试下方的三身合体，或检查是否只能通过特殊合体获得。";
+      }
+      body = '<div class="note">' + msg + '</div>';
+    }
+    return '<section class="sec"><h3>二身合体配方 <span class="n">' + recs.length + '</span>'
+      + (recs.length ? '<span class="hint">⌊(LvA+LvB)/2⌋+1 取最低可合成</span>' : '')
+      + '</h3><div class="recipes">' + body + '</div>'
+      + (recs.length ? '<div class="secfoot"><button class="btn ghost" id="copyTwo" type="button">复制全部配方</button></div>' : '')
+      + '</section>';
+  }
+
+  function threeSection(t){
+    return '<section class="sec"><h3>三身合体（实验）<span class="hint">推算 · 可能不完整</span></h3>'
+      + '<div class="note small">按“两体先合出中间阿尔卡纳，再与第三体合体”的规则枚举，计算量较大，按需生成。</div>'
+      + '<div id="threeBox" style="margin-top:12px"><button class="btn" id="calcThree" type="button">计算三身合体配方</button></div></section>';
+  }
+
+  function threeResultHTML(t, recs){
+    if (!recs.length) return '<div class="note">没有找到三身合体配方。</div>';
+    var show = recs.slice(0, 150);
+    var html = '<div class="recipes">';
+    for (var i = 0; i < show.length; i++){
+      var r = show[i];
+      html += '<div class="recipe">' + matHTML(r.p1) + '<span class="op">×</span>' + matHTML(r.p2)
+        + '<span class="op">×</span>' + matHTML(r.p3) + '<span class="op">→</span>' + matHTML(t, true) + '</div>';
+    }
+    html += '</div>';
+    if (recs.length > show.length){
+      html += '<div class="note small" style="margin-top:10px">共 ' + recs.length + ' 条，仅显示前 ' + show.length + ' 条。</div>';
+    } else {
+      html = '<div class="note small" style="margin-bottom:10px">共 ' + recs.length + ' 条配方。</div>' + html;
+    }
+    return html;
+  }
+
+  function emptyHTML(){
+    return '<div class="empty"><div class="ico">◇</div>'
+      + '<div class="et">选择一个人格面具</div>'
+      + '<div class="es">在左侧列表或搜索框中输入中文 / 英文名，查看它的全部合成配方；也可以在「正向查询」里放入两张素材，反查结果。</div>'
+      + '<div class="quick">'
+      + '<button data-goto="Orpheus" type="button">俄耳甫斯</button>'
+      + '<button data-goto="Alice" type="button">爱丽丝</button>'
+      + '<button data-goto="Thanatos" type="button">塔纳托斯</button>'
+      + '<button data-goto="Lucifer" type="button">路西法</button>'
+      + '<button data-goto="Messiah" type="button">弥赛亚</button>'
+      + '</div></div>';
+  }
+
+  function bindDetail(t, recs){
+    var copy = $("#copyTwo");
+    if (copy){
+      copy.addEventListener("click", function(){
+        var lines = recs.map(function(r){
+          return cn(r.p1) + " Lv." + r.p1.lv + " × " + cn(r.p2) + " Lv." + r.p2.lv + " → " + cn(t) + " Lv." + t.lv;
+        });
+        copyText(cn(t) + " 的二身合体配方（共 " + recs.length + " 条）\n" + lines.join("\n"), copy);
+      });
+    }
+    var btn = $("#calcThree");
+    if (btn){
+      btn.addEventListener("click", function(){
+        btn.disabled = true;
+        btn.textContent = "计算中…";
+        setTimeout(function(){
+          var three = E.reverseThree(t);
+          $("#threeBox").innerHTML = threeResultHTML(t, three);
+        }, 30);
+      });
+    }
+  }
+
+  function copyText(text, btn){
+    var done = function(){
+      var old = btn.textContent;
+      btn.textContent = "已复制 ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function renderDetail(name){
+    var t = E.byName[name];
+    var detail = $("#detail");
+    if (!t){ detail.innerHTML = emptyHTML(); return; }
+    var html = heroHTML(t);
+    if (t.sp){
+      html += specialSection(t);
+      html += usedSection(t);
+      if (!E.specialFor(t).length) html += '<div class="note" style="margin-top:18px">该面具标记为特殊合体，但资料库中没有记录对应配方。</div>';
+      html += '<div class="note" style="margin-top:18px">特殊合体面具无法通过二身 / 三身合体生成。</div>';
+      detail.innerHTML = html;
+      bindDetail(t, []);
+      return;
+    }
+    var recs = E.reverseTwo(t);
+    html += specialSection(t);
+    html += twoSection(t, recs);
+    html += usedSection(t);
+    html += threeSection(t);
+    detail.innerHTML = html;
+    bindDetail(t, recs);
+  }
+
+  function selectPersona(name, scroll){
+    if (!E.byName[name]) return;
+    state.sel = name;
+    renderList(true);
+    renderDetail(name);
+    if (scroll){
+      var el = $('#plist [data-n="' + name.replace(/"/g, '\\"') + '"]');
+      if (el) el.scrollIntoView({ block: "nearest" });
+    }
+    try {
+      if (location.hash !== "#" + encodeURIComponent(name)) history.replaceState(null, "", "#" + encodeURIComponent(name));
+    } catch (e) { /* file:// may reject; ignore */ }
+    if (window.innerWidth <= 920){
+      var d = $("#detail");
+      if (d) d.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  /* ---------- forward ---------- */
+  function fillSelect(sel, def){
+    var html = "";
+    for (var i = 0; i < E.AR.length; i++){
+      var a = E.AR[i];
+      html += '<optgroup label="' + arcCn(a) + '">';
+      var list = E.byArc[a];
+      for (var j = 0; j < list.length; j++){
+        var p = list[j];
+        var label = "Lv." + p.lv + "  " + cn(p) + (p.cn && p.cn !== p.n ? " / " + p.n : "");
+        html += '<option value="' + esc(p.n) + '"' + (p.n === def ? " selected" : "") + '>' + esc(label) + '</option>';
+      }
+      html += '</optgroup>';
+    }
+    sel.innerHTML = html;
+  }
+
+  function renderForward(){
+    var a = E.byName[$("#fa").value], b = E.byName[$("#fb").value];
+    var out = $("#fwdOut");
+    if (!a || !b){ out.innerHTML = ""; return; }
+
+    // A dedicated special recipe takes priority over the normal formula.
+    var special = null;
+    for (var si = 0; si < DATA.sp.length; si++){
+      var sp = DATA.sp[si];
+      if (sp.s.length === 2 && sp.s.indexOf(a.n) >= 0 && sp.s.indexOf(b.n) >= 0){ special = sp; break; }
+    }
+    var banner = "";
+    if (special){
+      var st = E.byName[special.r];
+      banner = '<div class="note" style="margin-bottom:16px;border-style:solid;border-color:rgba(245,199,106,.35);background:rgba(245,199,106,.06)">'
+        + '★ 这组素材存在<b>特殊合体</b>：<b>' + esc(cn(st)) + '</b>（Lv.' + st.lv + '）。'
+        + '特殊合体在游戏中<b>优先于</b>普通二身合体，请在“特殊合体”菜单中合成。'
+        + '<button class="btn ghost" style="margin-left:10px;padding:5px 10px" data-goto="' + esc(st.n) + '" type="button">查看 →</button></div>';
+    }
+
+    var combo = null;
+    for (var i = 0; i < DATA.a2.length; i++){
+      var c = DATA.a2[i];
+      if ((c.s[0] === a.a && c.s[1] === b.a) || (c.s[0] === b.a && c.s[1] === a.a)){ combo = c; break; }
+    }
+    if (!combo){
+      out.innerHTML = banner + '<div class="note">「' + arcCn(a.a) + '」与「' + arcCn(b.a) + '」无法进行二身合体（合体表中没有这个组合）。</div>';
+      return;
+    }
+    var level = 1 + Math.floor((a.lv + b.lv) / 2);
+    var rule = '<div class="ruleline">' + arcCn(a.a) + ' × ' + arcCn(b.a) + ' → <b>' + arcCn(combo.r) + '</b>'
+      + '　·　结果等级 ⌊(' + a.lv + '+' + b.lv + ')/2⌋+1 = <b>' + level + '</b></div>';
+    var res = E.fuse2(combo.r, a, b);
+    if (!res){
+      out.innerHTML = banner + rule + '<div class="note">按公式得到的结果等级为 <b>' + level + '</b>，低于「' + arcCn(combo.r) + '」中最低的可合成面具，因此这次合体无法生成结果。</div>';
+      return;
+    }
+    out.innerHTML = banner + rule
+      + '<div class="fwdres">'
+      + '<div><div class="rname">' + esc(cn(res)) + '</div>'
+      + (res.cn && res.cn !== res.n ? '<div class="ren">' + esc(res.n) + '</div>' : '')
+      + '<div class="dtags" style="margin-top:10px"><span class="tag acc">' + arcCn(res.a) + '</span>'
+      + (res.sp ? '<span class="tag sp">特殊合体面具</span>' : '')
+      + (res.mx ? '<span class="tag max">MAX</span>' : '') + '</div></div>'
+      + '<div class="rlv"><span>RESULT LV.</span><b>' + res.lv + '</b></div>'
+      + '</div>'
+      + (res.sp ? '<div class="note small" style="margin-top:12px">按等级公式落到了特殊合体面具上；游戏内通常需要通过「特殊合体」获得，此处结果仅供参考。</div>' : '')
+      + '<div style="margin-top:14px"><button class="btn ghost" data-goto="' + esc(res.n) + '" type="button">查看「' + esc(cn(res)) + '」的反查配方 →</button></div>';
+  }
+
+  /* ---------- special ---------- */
+  function renderSpecial(){
+    var html = "";
+    var list = DATA.sp.slice().sort(function(x, y){
+      var a = E.byName[x.r], b = E.byName[y.r];
+      return (a ? a.lv : 0) - (b ? b.lv : 0);
+    });
+    for (var i = 0; i < list.length; i++){
+      var c = list[i], t = E.byName[c.r];
+      var mats = c.s.map(function(n){
+        var p = E.byName[n];
+        return '<span class="m"><b>' + esc(cn(p)) + '</b> Lv.' + p.lv + '</span>';
+      });
+      html += '<button class="sp-card" data-goto="' + esc(c.r) + '" type="button">'
+        + '<div class="sp-head"><span class="snm">' + esc(cn(t)) + '</span>'
+        + (t.cn && t.cn !== t.n ? '<span class="sen">' + esc(t.n) + '</span>' : '')
+        + '<span class="slv">Lv.' + t.lv + '</span></div>'
+        + '<div class="sp-mats">' + mats.join('<span class="plus">+</span>') + '</div>'
+        + '</button>';
+    }
+    $("#spGrid").innerHTML = html;
+  }
+
+  /* ---------- tabs ---------- */
+  function setView(v){
+    $$(".tab").forEach(function(b){ b.classList.toggle("on", b.dataset.view === v); });
+    $("#view-rev").hidden = v !== "rev";
+    $("#view-fwd").hidden = v !== "fwd";
+    $("#view-sp").hidden = v !== "sp";
+    if (v === "rev" && !state.sel) $("#detail").innerHTML = emptyHTML();
+  }
+
+  /* ---------- events ---------- */
+  $("#q").addEventListener("input", function(e){
+    state.q = e.target.value;
+    renderList();
+  });
+  $("#q").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      var first = $("#plist .prow");
+      if (first) first.click();
+    }
+  });
+  $("#chips").addEventListener("click", function(e){
+    var chip = e.target.closest(".chip");
+    if (!chip) return;
+    state.arc = chip.dataset.a;
+    renderChips();
+    renderList();
+  });
+  $("#plist").addEventListener("click", function(e){
+    var row = e.target.closest(".prow");
+    if (row) selectPersona(row.dataset.n, false);
+  });
+  $("#detail").addEventListener("click", function(e){
+    var goto = e.target.closest("[data-goto]");
+    if (goto){ selectPersona(goto.dataset.goto, true); }
+  });
+  $("#tabs").addEventListener("click", function(e){
+    var b = e.target.closest(".tab");
+    if (b) setView(b.dataset.view);
+  });
+  document.addEventListener("click", function(e){
+    var g = e.target.closest("[data-goto]");
+    if (g && !g.closest("#detail")){ selectPersona(g.dataset.goto, true); setView("rev"); }
+  });
+  $("#fa").addEventListener("change", renderForward);
+  $("#fb").addEventListener("change", renderForward);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT"){
+      e.preventDefault();
+      setView("rev");
+      $("#q").focus();
+    }
+  });
+
+  /* ---------- init ---------- */
+  $("#topCount").textContent = DATA.personae.length;
+  $("#footCount").textContent = DATA.personae.length;
+  $("#footA2").textContent = DATA.a2.length;
+  $("#footSp").textContent = DATA.sp.length;
+  renderChips();
+  renderList();
+  $("#detail").innerHTML = emptyHTML();
+  fillSelect($("#fa"), "Orpheus");
+  fillSelect($("#fb"), "Pixie");
+  renderForward();
+  renderSpecial();
+
+  // Deep link: #PersonaName opens that persona directly.
+  (function(){
+    var h = "";
+    try { h = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) { h = ""; }
+    if (h && E.byName[h]) selectPersona(h, true);
+  })();
+  window.addEventListener("hashchange", function(){
+    var h = "";
+    try { h = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) { h = ""; }
+    if (h && E.byName[h] && h !== state.sel) selectPersona(h, true);
+  });
+})();
+</script>
+</body>
+</html>
