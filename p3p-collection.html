@@ -9,6 +9,13 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif}
+  .gnav{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 14px;background:#101c3a;color:#c8d3ee;font-size:12.5px;line-height:1.6}
+  .gnav a{color:#c8d3ee;text-decoration:none;padding:2px 4px;border-radius:6px;white-space:nowrap}
+  .gnav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .gnav .gnav-home{color:#ffd884;font-weight:700}
+  .gnav .gnav-sep{opacity:.35}
+  .toTop{position:fixed;right:16px;bottom:26px;z-index:70;width:42px;height:42px;border-radius:50%;border:none;background:#101c3a;color:#fff;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(16,28,58,.35);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+  .toTop.show{opacity:.92;visibility:visible;transform:none}
   .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
   header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;padding:8px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
   header.top h1{margin:0;font-size:22px;letter-spacing:.5px}
@@ -23,7 +30,7 @@
   .card p.note{margin:0 0 10px;color:var(--muted);font-size:13px}
   .stats{display:flex;flex-wrap:wrap;gap:10px 18px;margin:4px 0 10px;font-size:13px;color:var(--muted)}
   .stats b{color:var(--ink)}
-  .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:rgba(245,247,251,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+  .bar{position:sticky;top:var(--navH,0px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:rgba(245,247,251,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
   .bar input[type=search]{flex:1 1 220px;min-width:180px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font:inherit;background:#fff}
   .bar input[type=search]:focus{outline:2px solid #c6d3f7;border-color:#9fb3ee}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -61,7 +68,7 @@
   footer a{color:var(--accent)}
   @media print{
     body{background:#fff}
-    .bar,.links,.chk,.chip{display:none!important}
+    .bar,.links,.chk,.chip,.gnav,.toTop{display:none!important}
     .wrap{max-width:none;padding:0}
     .card{break-inside:avoid;border-color:#ccc}
     .tv tr:hover td{background:none}
@@ -69,6 +76,17 @@
 </style>
 </head>
 <body>
+<nav class="gnav" id="gnav">
+  <a class="gnav-home" href="index.html">🏠 首页</a>
+  <span class="gnav-sep">|</span>
+  <a href="p3p-schedule.html">女主一周目</a>
+  <a href="p3p-female2.html">女主二周目</a>
+  <a href="p3p-male1.html">男主一周目</a>
+  <a href="p3p-male2.html">男主二周目</a>
+  <a href="p3p-requests.html">全委托</a>
+  <a href="p3p-collection.html">收藏清单</a>
+  <a href="p3p-fusion.html">面具反查</a>
+</nav>
 <div class="wrap">
 <header class="top">
   <div>
@@ -76,10 +94,9 @@
     <div class="sub">女主一周目 · 与全社群 MAX 日程对照 · 通贩／服装／全书／成就</div>
   </div>
   <div class="links">
-    <a id="lnk-sch" href="p3p-schedule.html">← 返回日程表</a>
+    <a id="lnk-sch" href="p3p-schedule.html">← 女主一周目行动表</a>
     <a id="lnk-req" href="p3p-requests.html">委托清单</a>
     <a id="lnk-fus" href="p3p-fusion.html">合体逆查</a>
-    <a id="btn-print" href="javascript:void(0)">打印</a>
   </div>
 </header>
 
@@ -94,7 +111,7 @@
 <section class="card" id="sec-note">
   <p class="note" style="margin:0">
     <b>前提：</b>金钱无限（只关心是否占时段）；与一周目 MAX 日程冲突时只做标注、不改原日程。
-    通贩每月固定周日昼播出，<b>接受当天的假日邀约就无法购买</b>，因此与周日社群行程天然互斥——遇到冲突标注为「建议保 MAX，通贩留到二周目或读档补买」。
+    通贩每周日昼播出，<b>只有当天需要接受假日邀约才会冲突</b>（独自出门类白天安排可以先看完电视通贩再出门，不算冲突）——遇到冲突标注为「建议保 MAX，通贩留到二周目或读档补买」。
     <span id="note-sum"></span>
   </p>
 </section>
@@ -150,7 +167,7 @@
 </footer>
 </div>
 
-<script id="p3p-collect" type="application/json">{"tv":[{"d":"5/3","price":1980,"items":[["ツカレトレール","疲劳恢复剂",3],["マッスルドリンコ","肌肉饮料",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/10","price":2980,"items":[["ガル","加尔（技能卡）",1],["ジオ","吉欧（技能卡）",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/17","price":4980,"items":[["十徳刀","十德刀",1,true],["カデンツァ","华彩",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/24","price":4980,"items":[["多機能エプロン","多功能围裙",1],["ウムギウォーター","乌姆吉水",2]],"wd":"周日","conflict":true,"busyCn":"到岩户台的汉堡店，吃汉堡，勇气+4","busyTag":"stat","ok":false},{"d":"5/31","price":3980,"items":[["ハイレグアーマー","高叉护甲",1,true],["ダイエットフード","减肥食品",2]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选1","busyTag":"sl","ok":false},{"d":"6/7","price":2980,"items":[["タルカジャオート","塔尔卡加自动（技能卡）",1],["樹液ゼリー","树液果冻",5]],"wd":"周日","conflict":true,"busyCn":"带法王面具，去岩户台旧书店，对话选112，法王LV4","busyTag":"sl","ok":false},{"d":"6/14","price":null,"items":[["ビーストタイツ","野兽紧身衣",1,true],["エメラルド","绿宝石",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平邀约，对话选2","busyTag":"sl","ok":false},{"d":"6/21","price":4980,"items":[["ラクカジャオート","拉库卡加自动（技能卡）",1],["マッスルドリンコ","肌肉饮料",1]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社抽签-岳羽由加莉","busyTag":"sl","ok":false},{"d":"6/28","price":3980,"items":[["チャンピョンクラブ","冠军俱乐部",1],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选2","busyTag":"sl","ok":false},{"d":"7/5","price":5980,"items":[["御卵","御卵",2],["ツカレトレール","疲劳恢复剂",2]],"wd":"周日","conflict":true,"busyCn":"答应岳羽由加莉的邀约，对话选1","busyTag":"sl","ok":false},{"d":"7/12","price":5980,"items":[["スーパー安全剤","超级安全剂",1],["トリックスター","诡计者",2]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社抽签-伊织顺平","busyTag":"sl","ok":false},{"d":"7/19","price":6980,"items":[["男気の甚平","男气甚平",1,true],["パワフルプロテイン","强力蛋白粉",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"7/26","price":null,"items":[["宝玉輪","宝玉轮",3],["アメジスト","紫水晶",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/9","price":4980,"items":[["吸魔","吸魔（技能卡）",1],["美容サプリ","美容补给",4]],"wd":"周日","conflict":true,"busyCn":"①去人工港湾岛后巷喂猫 ②到长鸣神社和左侧的男青年对话，太阳LV1","busyTag":"sl","ok":false},{"d":"8/13","price":12800,"items":[["ホムンクルス","人造人",4],["オニキス","缟玛瑙",3]],"wd":"周四","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/23","price":9980,"items":[["龍虎地下足袋","龙虎地下足袋",1,true],["オパール","蛋白石",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社找男青年，对话选21，太阳LV2","busyTag":"sl","ok":false},{"d":"8/30","price":10000,"items":[["ソーマ","索玛",1],["ベストフレンド","挚友",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社和男青年对话，对话选22，太阳LV3","busyTag":"sl","ok":false},{"d":"9/6","price":6980,"items":[["メギド","米吉多（技能卡）",1],["脳活性ゼリー","脑活性果冻",4]],"wd":"周日","conflict":true,"busyCn":"①到天鹅绒房间接取委托79、80 ②到长鸣神社和瘦弱的青年对话，对话选12，太阳LV4","busyTag":"sl","ok":false},{"d":"9/13","price":12800,"items":[["オメガスピア","欧米伽长矛",1,true],["ガーネット","石榴石",3]],"wd":"周日","conflict":true,"busyCn":"拒绝岳羽由加莉，答应山岸风花。对话选1","busyTag":"sl","ok":false},{"d":"9/27","price":18800,"items":[["ミドルグロウ","中级成长",1],["野菜アプリ","蔬菜应用",4]],"wd":"周日","conflict":true,"busyCn":"拒绝一切邀约，到长鸣神社找瘦弱的青年，对话选1，太阳LV5","busyTag":"sl","ok":false},{"d":"10/11","price":24000,"items":[["ラジコン下駄","遥控木屐",1],["はぐれカップ麺","流浪杯面",5]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"10/18","price":45000,"items":[["パール","珍珠",2],["トパーズ","黄玉",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"10/25","price":29800,"items":[["暴走王の証","暴走王之证",1,true],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":true,"busyCn":"到长鸣神社和左侧男青年对话，对话选12，太阳LV8","busyTag":"sl","ok":false},{"d":"11/1","price":49800,"items":[["月影の苦無","月影苦无",1,true],["反魂香","反魂香",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/8","price":19800,"items":[["ルビー","红宝石",1],["サファイア","蓝宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/15","price":59800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["パワフルプロテイン","强力蛋白粉",8]],"wd":"周日","conflict":true,"busyCn":"答应望月绫时邀约，对话选3122，命运LV4","busyTag":"sl","ok":false},{"d":"11/22","price":44800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["ダイエットフード改","减肥食品·改",8]],"wd":"周日","conflict":true,"busyCn":"望月绫时 社群 R5→R6（自动发生）","busyTag":"sl","ok":false},{"d":"11/29","price":79800,"items":[["デスウォーカー","死亡行者",1,true],["ラストジャッジ","最终审判",2]],"wd":"周日","conflict":true,"busyCn":"接受望月绫时邀约，对话选221，命运LV8","busyTag":"sl","ok":false},{"d":"12/6","price":59800,"items":[["ハイグロウ","高级成长",1],["ルビー","红宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/13","price":99800,"items":[["ソーマ","索玛",1],["ウムギウォーター","乌姆吉水",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/20","price":200000,"items":[["メディアラハン","梅迪亚拉翰",1],["チューインソウル","咀嚼灵魂",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/27","price":178000,"items":[["ダイヤモンド","钻石",4],["パール","珍珠",5]],"wd":"周日","conflict":true,"busyCn":"到神社抽签-桐条美鹤","busyTag":"sl","ok":false}],"events":[{"d":"8/16","title":"夏日祭","desc":"与伊织顺平参加夏日祭，固定剧情，白天不可自由行动。","note":"剧情固定，不占用本表的自由行动，无冲突。"},{"d":"11/17","end":"11/20","title":"修学旅行","desc":"11/17–20 修学旅行；11/19 选「好啊」才能继续推进部分社群；委托 #62 的关东煮汁在此购买。","note":"固定剧情，不占自由行动；注意 11/19 的选项。"},{"d":"12/24","title":"圣诞事件","desc":"天田乾圣诞事件（白天 + 夜晚），女主线固定演出。","note":"固定剧情；若走天田线，建议当日保留好感道具。"},{"d":"1/1","title":"新年参拜","desc":"初詣事件（白天），固定演出。","note":"固定剧情，不占自由行动。"}],"costumes":[{"name":"女仆装（主角/由加莉/美鹤/艾吉斯）","src":"委托 #61–#65 报酬","when":"按委托完成日，最晚 9/21","warn":false},{"name":"泳装（主角/由加莉/顺平/美鹤/真田/艾吉斯）","src":"辰巳东交番购买 300,000","when":"7/24 起","warn":false},{"name":"圣诞服（由加莉/美鹤/艾吉斯）","src":"辰巳东交番购买 500,000","when":"后期开放（12 月）","warn":false},{"name":"执事服（顺平/真田/虎狼丸/天田/荒垣）","src":"辰巳东交番购买 100,000","when":"开放后","warn":false},{"name":"冬服 / 夏服（主角/由加莉/顺平/美鹤/真田/天田）","src":"委托报酬","when":"随委托 #1–#80","warn":false},{"name":"高叉护甲（女性）","src":"阿尔卡稀有宝箱 / 委托报酬","when":"塔尔塔罗斯","warn":false},{"name":"男气甚平（男性）","src":"特贝尔稀有宝箱 / 5/17 通贩（7/19 另有）","when":"塔尔塔罗斯","warn":false},{"name":"艾吉斯制服（冬）","src":"学园卖店购买 10,000","when":"艾吉斯加入后","warn":false}],"compendium":[{"k":"全书 173 体","when":"随时；建议 1 月前收尾","note":"一周目可完成：全社群 MAX（俄耳甫斯·改）+ 特殊合体 + 塔尔塔罗斯低级体；金钱无限时不缺合体费用。"},{"k":"俄耳甫斯·改","when":"全社群 MAX 后（1/31 前）","note":"全 22 社群 MAX 是特殊合体条件之一，MAX 日集中在本表 12 月–1 月。"},{"k":"四身合体解禁","when":"9/18","note":"9/18 起开放四身合体，之后才能合出部分高位 Persona。"},{"k":"特殊合体 22 组","when":"9/18 后陆续","note":"配方见《P3P 合体逆查》工具；部分需要委托素材或通贩装备。"},{"k":"全书 100% 成就","when":"一周目内","note":"与「以男女主角各通关一次」不同：全书成就本身可一周目拿到。"}],"weapons":[{"name":"十德刀","type":"武器","when":"5/17 通贩","note":"通贩限定"},{"name":"高叉护甲","type":"防具","when":"5/31 通贩","note":"通贩 + 阿尔卡宝箱"},{"name":"野兽紧身衣","type":"防具","when":"6/14 通贩","note":"通贩限定"},{"name":"男气甚平","type":"防具","when":"7/19 通贩","note":"通贩 + 特贝尔宝箱"},{"name":"龙虎地下足袋","type":"防具","when":"8/23 通贩","note":"通贩限定"},{"name":"欧米伽长矛","type":"武器","when":"9/13 通贩","note":"通贩限定"},{"name":"暴走王之证","type":"饰品","when":"10/25 通贩","note":"通贩限定"},{"name":"月影苦无","type":"武器","when":"11/1 通贩","note":"通贩限定"},{"name":"死亡行者","type":"武器","when":"11/29 通贩","note":"通贩限定"}],"trophies":{"note":"P3P（PS4 / Steam）共 36 个成就。白金必须二周目：需要男女主角各通关一次，部分成就与男主线独占社群 / 结局绑定；一周目按本表可拿到全社群 MAX、全书 100%、全委托、隐藏 Boss 等绝大多数成就。","oneRun":["全社群 MAX","人格面具全书 100%","全委托 80 个","击败伊丽莎白","深层莫纳多踏破","塔尔塔罗斯全楼层"],"twoRun":["以男主通关","男主线独占社群 MAX / 结局相关成就","（女主线通关即本表）"]},"builtAt":"2026-12-13"}</script>
+<script id="p3p-collect" type="application/json">{"tv":[{"d":"5/3","price":1980,"items":[["ツカレトレール","疲劳恢复剂",3],["マッスルドリンコ","肌肉饮料",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/10","price":2980,"items":[["ガル","加尔（技能卡）",1],["ジオ","吉欧（技能卡）",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/17","price":4980,"items":[["十徳刀","十德刀",1,true],["カデンツァ","华彩",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/24","price":4980,"items":[["多機能エプロン","多功能围裙",1],["ウムギウォーター","乌姆吉水",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"5/31","price":3980,"items":[["ハイレグアーマー","高叉护甲",1,true],["ダイエットフード","减肥食品",2]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选1","busyTag":"sl","ok":false},{"d":"6/7","price":2980,"items":[["タルカジャオート","塔尔卡加自动（技能卡）",1],["樹液ゼリー","树液果冻",5]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"6/14","price":null,"items":[["ビーストタイツ","野兽紧身衣",1,true],["エメラルド","绿宝石",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平邀约，对话选2","busyTag":"sl","ok":false},{"d":"6/21","price":4980,"items":[["ラクカジャオート","拉库卡加自动（技能卡）",1],["マッスルドリンコ","肌肉饮料",1]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"6/28","price":3980,"items":[["チャンピョンクラブ","冠军俱乐部",1],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":true,"busyCn":"答应伊织顺平的邀约，对话选2","busyTag":"sl","ok":false},{"d":"7/5","price":5980,"items":[["御卵","御卵",2],["ツカレトレール","疲劳恢复剂",2]],"wd":"周日","conflict":true,"busyCn":"答应岳羽由加莉的邀约，对话选1","busyTag":"sl","ok":false},{"d":"7/12","price":5980,"items":[["スーパー安全剤","超级安全剂",1],["トリックスター","诡计者",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"7/19","price":6980,"items":[["男気の甚平","男气甚平",1,true],["パワフルプロテイン","强力蛋白粉",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"7/26","price":null,"items":[["宝玉輪","宝玉轮",3],["アメジスト","紫水晶",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/9","price":4980,"items":[["吸魔","吸魔（技能卡）",1],["美容サプリ","美容补给",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/13","price":12800,"items":[["ホムンクルス","人造人",4],["オニキス","缟玛瑙",3]],"wd":"周四","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/23","price":9980,"items":[["龍虎地下足袋","龙虎地下足袋",1,true],["オパール","蛋白石",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"8/30","price":10000,"items":[["ソーマ","索玛",1],["ベストフレンド","挚友",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"9/6","price":6980,"items":[["メギド","米吉多（技能卡）",1],["脳活性ゼリー","脑活性果冻",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"9/13","price":12800,"items":[["オメガスピア","欧米伽长矛",1,true],["ガーネット","石榴石",3]],"wd":"周日","conflict":true,"busyCn":"拒绝岳羽由加莉，答应山岸风花。对话选1","busyTag":"sl","ok":false},{"d":"9/27","price":18800,"items":[["ミドルグロウ","中级成长",1],["野菜アプリ","蔬菜应用",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"10/11","price":24000,"items":[["ラジコン下駄","遥控木屐",1],["はぐれカップ麺","流浪杯面",5]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"10/18","price":45000,"items":[["パール","珍珠",2],["トパーズ","黄玉",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"10/25","price":29800,"items":[["暴走王の証","暴走王之证",1,true],["パワフルプロテイン","强力蛋白粉",3]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/1","price":49800,"items":[["月影の苦無","月影苦无",1,true],["反魂香","反魂香",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/8","price":19800,"items":[["ルビー","红宝石",1],["サファイア","蓝宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/15","price":59800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["パワフルプロテイン","强力蛋白粉",8]],"wd":"周日","conflict":true,"busyCn":"答应望月绫时邀约，对话选3122，命运LV4","busyTag":"sl","ok":false},{"d":"11/22","price":44800,"items":[["マハタルカオート","玛哈塔尔卡自动（技能卡）",1],["ダイエットフード改","减肥食品·改",8]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"11/29","price":79800,"items":[["デスウォーカー","死亡行者",1,true],["ラストジャッジ","最终审判",2]],"wd":"周日","conflict":true,"busyCn":"接受望月绫时邀约，对话选221，命运LV8","busyTag":"sl","ok":false},{"d":"12/6","price":59800,"items":[["ハイグロウ","高级成长",1],["ルビー","红宝石",2]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/13","price":99800,"items":[["ソーマ","索玛",1],["ウムギウォーター","乌姆吉水",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/20","price":200000,"items":[["メディアラハン","梅迪亚拉翰",1],["チューインソウル","咀嚼灵魂",4]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true},{"d":"12/27","price":178000,"items":[["ダイヤモンド","钻石",4],["パール","珍珠",5]],"wd":"周日","conflict":false,"busyCn":"","busyTag":"","ok":true}],"events":[{"d":"8/16","title":"夏日祭","desc":"与伊织顺平参加夏日祭，固定剧情，白天不可自由行动。","note":"剧情固定，不占用本表的自由行动，无冲突。"},{"d":"11/17","end":"11/20","title":"修学旅行","desc":"11/17–20 修学旅行；11/19 选「好啊」才能继续推进部分社群；委托 #62 的关东煮汁在此购买。","note":"固定剧情，不占自由行动；注意 11/19 的选项。"},{"d":"12/24","title":"圣诞事件","desc":"天田乾圣诞事件（白天 + 夜晚），女主线固定演出。","note":"固定剧情；若走天田线，建议当日保留好感道具。"},{"d":"1/1","title":"新年参拜","desc":"初詣事件（白天），固定演出。","note":"固定剧情，不占自由行动。"}],"costumes":[{"name":"女仆装（主角/由加莉/美鹤/艾吉斯）","src":"委托 #61–#65 报酬","when":"按委托完成日，最晚 9/21","warn":false},{"name":"泳装（主角/由加莉/顺平/美鹤/真田/艾吉斯）","src":"辰巳东交番购买 300,000","when":"7/24 起","warn":false},{"name":"圣诞服（由加莉/美鹤/艾吉斯）","src":"辰巳东交番购买 500,000","when":"后期开放（12 月）","warn":false},{"name":"执事服（顺平/真田/虎狼丸/天田/荒垣）","src":"辰巳东交番购买 100,000","when":"开放后","warn":false},{"name":"冬服 / 夏服（主角/由加莉/顺平/美鹤/真田/天田）","src":"委托报酬","when":"随委托 #1–#80","warn":false},{"name":"高叉护甲（女性）","src":"阿尔卡稀有宝箱 / 委托报酬","when":"塔尔塔罗斯","warn":false},{"name":"男气甚平（男性）","src":"特贝尔稀有宝箱 / 5/17 通贩（7/19 另有）","when":"塔尔塔罗斯","warn":false},{"name":"艾吉斯制服（冬）","src":"学园卖店购买 10,000","when":"艾吉斯加入后","warn":false}],"compendium":[{"k":"全书 173 体","when":"随时；建议 1 月前收尾","note":"一周目可完成：全社群 MAX（俄耳甫斯·改）+ 特殊合体 + 塔尔塔罗斯低级体；金钱无限时不缺合体费用。"},{"k":"俄耳甫斯·改","when":"全社群 MAX 后（1/31 前）","note":"全 22 社群 MAX 是特殊合体条件之一，MAX 日集中在本表 12 月–1 月。"},{"k":"四身合体解禁","when":"9/18","note":"9/18 起开放四身合体，之后才能合出部分高位 Persona。"},{"k":"特殊合体 22 组","when":"9/18 后陆续","note":"配方见《P3P 合体逆查》工具；部分需要委托素材或通贩装备。"},{"k":"全书 100% 成就","when":"一周目内","note":"与「以男女主角各通关一次」不同：全书成就本身可一周目拿到。"}],"weapons":[{"name":"十德刀","type":"武器","when":"5/17 通贩","note":"通贩限定"},{"name":"高叉护甲","type":"防具","when":"5/31 通贩","note":"通贩 + 阿尔卡宝箱"},{"name":"野兽紧身衣","type":"防具","when":"6/14 通贩","note":"通贩限定"},{"name":"男气甚平","type":"防具","when":"7/19 通贩","note":"通贩 + 特贝尔宝箱"},{"name":"龙虎地下足袋","type":"防具","when":"8/23 通贩","note":"通贩限定"},{"name":"欧米伽长矛","type":"武器","when":"9/13 通贩","note":"通贩限定"},{"name":"暴走王之证","type":"饰品","when":"10/25 通贩","note":"通贩限定"},{"name":"月影苦无","type":"武器","when":"11/1 通贩","note":"通贩限定"},{"name":"死亡行者","type":"武器","when":"11/29 通贩","note":"通贩限定"}],"trophies":{"note":"P3P（PS4 / Steam）共 36 个成就。白金必须二周目：需要男女主角各通关一次，部分成就与男主线独占社群 / 结局绑定；一周目按本表可拿到全社群 MAX、全书 100%、全委托、隐藏 Boss 等绝大多数成就。","oneRun":["全社群 MAX","人格面具全书 100%","全委托 80 个","击败伊丽莎白","深层莫纳多踏破","塔尔塔罗斯全楼层"],"twoRun":["以男主通关","男主线独占社群 MAX / 结局相关成就","（女主线通关即本表）"]},"builtAt":"2026-12-23"}</script>
 <script>
 (function(){
   'use strict';
@@ -182,8 +199,8 @@
   function tvLine(t) {
     const items = t.items.map(([ja, zh, n]) => `<b>${esc(zh)}</b>×${n}<span class="cmd">${esc(ja)}</span>`).join('　');
     const conflict = t.conflict
-      ? `<span class="badge warn">⚠ 冲突</span><span class="cmd"><em>当天白天已排「${esc(t.busyCn)}」${t.busyTag === 'stat' ? '（能力活动，舍弃会少一次属性）' : '（社群行动）'}</em>，建议保 MAX，通贩留二周目/读档。</span>`
-      : `<span class="badge ok">✅ 可顺路</span><span class="cmd">当天白天无 MAX 安排。</span>`;
+      ? `<span class="badge warn">⚠ 冲突</span><span class="cmd"><em>当天白天需「${esc(t.busyCn)}」（接受假日邀约，无法同时在家看电视通贩）</em>，建议保 MAX，通贩留二周目/读档。</span>`
+      : `<span class="badge ok">✅ 可顺路</span><span class="cmd">当天白天没有必须接受的假日邀约（独自出门类安排可先看完再出门）。</span>`;
     const price = t.price == null ? '未标价' : '¥' + t.price.toLocaleString('en-US');
     return `<tr data-k="${dkey(t.d)}" class="${done[dkey(t.d)]?'done':''}">
       <td><span class="date">${t.d}</span><span class="wd">(${esc(t.wd)})</span>${t.conflict?'':''}</td>
@@ -245,7 +262,6 @@
   $('q').addEventListener('input', () => { query = $('q').value; renderTV(); });
   $('onlyConflict').addEventListener('change', e => { onlyConflict = e.target.checked; renderTV(); });
   $('onlyUndone').addEventListener('change', e => { onlyUndone = e.target.checked; renderTV(); });
-  $('btn-print').addEventListener('click', e => { e.preventDefault(); window.print(); });
 
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
@@ -269,6 +285,18 @@
 
   renderTV(); renderEvents(); renderCostumes(); renderComp(); renderWeapons(); renderTrophies();
   jump();
+})();
+</script>
+<button id="toTop" class="toTop" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+<script>
+(function(){
+  var nav=document.getElementById('gnav');
+  function sync(){ document.documentElement.style.setProperty('--navH',(nav?nav.offsetHeight:0)+'px'); }
+  sync(); window.addEventListener('resize',sync); window.addEventListener('load',sync);
+  var t=document.getElementById('toTop');
+  function tog(){ t.classList.toggle('show', window.scrollY>320); }
+  t.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  window.addEventListener('scroll',tog,{passive:true}); tog();
 })();
 </script>
 </body>

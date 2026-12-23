@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>P3P 女主一周目攻略工具集</title>
+<title>P3P 全攻略工具集</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239fe4ff'/%3E%3Cstop offset='.55' stop-color='%234aa8ff'/%3E%3Cstop offset='1' stop-color='%232f6bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='22' font-weight='700' fill='%23041020' text-anchor='middle'%3EP3%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark}
@@ -17,18 +17,31 @@ a.card:hover{border-color:#4aa8ff;transform:translateY(-2px)}
 .card h2{margin:0 0 6px;font-size:17px;color:#eaf2ff}
 .card .ico{font-size:22px;margin-right:6px}
 .card p{margin:0;font-size:13px;color:#9fb3d4}
+.card .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:#1e3a5f;color:#9fd0ff;font-size:11px;vertical-align:middle}
 .note{margin-top:28px;padding:14px 16px;background:#101b2e;border:1px solid #22324b;border-radius:10px;font-size:13px;color:#9fb3d4}
 .note b{color:#cfe0ff}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>P3P 女主一周目攻略工具集</h1>
-  <p class="lead">Persona 3 Portable（2023 复刻版）· 全社群 MAX + 三能力全满 · 女主路线。所有页面纯静态、离线可用，进度保存在浏览器本地。</p>
+  <h1>P3P 全攻略工具集</h1>
+  <p class="lead">Persona 3 Portable（2023 复刻版）· 女主/男主 一周目与二周目 全社群 MAX · 全委托 · 收藏要素 · 面具反查。所有页面纯静态、离线可用，进度保存在浏览器本地。</p>
   <div class="grid">
     <a class="card" href="p3p-schedule.html">
-      <h2><span class="ico">📅</span>逐日行动表</h2>
-      <p>4/6–1/31 每日行动（已按女主完美攻略重排），含社群/能力/考试标签筛选、委托与通贩备注、可打印。</p>
+      <h2><span class="ico">📅</span>女主·一周目行动表 <span class="tag">不继承</span></h2>
+      <p>4/6–1/31 每日行动（按女主完美攻略重排），含社群/能力/考试标签筛选、委托与通贩备注。</p>
+    </a>
+    <a class="card" href="p3p-female2.html">
+      <h2><span class="ico">📅</span>女主·二周目行动表 <span class="tag">继承</span></h2>
+      <p>继承三能力/金钱/全书/装备；能力已满，属性行动改为自由行动，其余同女主一周目路线。</p>
+    </a>
+    <a class="card" href="p3p-male1.html">
+      <h2><span class="ico">📅</span>男主·一周目行动表 <span class="tag">不继承</span></h2>
+      <p>4/6–1/31 每日行动（按男主 bilibili 完美攻略重排），含千鸟生存路线与全恋人提示。</p>
+    </a>
+    <a class="card" href="p3p-male2.html">
+      <h2><span class="ico">📅</span>男主·二周目行动表 <span class="tag">继承</span></h2>
+      <p>继承三能力/金钱/全书/装备；能力已满，属性行动改为自由行动，其余同男主一周目路线。</p>
     </a>
     <a class="card" href="p3p-requests.html">
       <h2><span class="ico">📜</span>全委托完成方案</h2>
@@ -44,8 +57,8 @@ a.card:hover{border-color:#4aa8ff;transform:translateY(-2px)}
     </a>
   </div>
   <div class="note">
-    <b>口径：</b>P3P 2023 复刻版女主路线、普通难度、无继承；全恋人 + 千鸟生存；金钱视为无限（只关心时段冲突）。<br>
-    <b>数据：</b>逐日行动对齐 bilibili/steamxo《女主篇全 commu MAX 完美攻略》并保留原 kamigame chart 的剧情/战斗条目；委托、通贩、面具数据分别来自 kamigame、AppMedia 与 persona-fusion-calculator。
+    <b>口径：</b>P3P 2023 复刻版、普通难度；一周目无继承，二周目统一按继承口径（三能力全满/金钱/全书/装备继承，社群等级重置）；全恋人 + 千鸟生存；金钱视为无限（通贩只关心时段冲突，仅「接受假日邀约」才与通贩互斥）。<br>
+    <b>数据：</b>女主、男主一周目行动分别对齐 bilibili/steamxo《女主篇全 commu MAX 完美攻略》与 bilibili《男主篇全 commu MAX 完美攻略》，其余日期来自 kamigame 对应全社群 MAX 表；委托、通贩、面具数据分别来自 kamigame、AppMedia 与 persona-fusion-calculator。
   </div>
 </div>
 </body>
